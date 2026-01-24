@@ -1,9 +1,9 @@
-{
-  "accountAssociation": {
-    "header": "eyJmaWQiOjAsInR5cGUiOiJjdXN0b2R5Iiwia2V5IjoiMHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0",
-    "payload": "eyJkb21haW4iOiJvbmNoYWluLWNpdmlsaXphdGlvbi5yZXBsaXQuYXBwIn0",
-    "signature": "PLACEHOLDER_SIGNATURE_GENERATE_AT_FARCASTER_DEVELOPER_TOOLS"
-  },
+  {
+    "accountAssociation": {
+      "header": "eyJmaWQiOjI5MDY3MywidHlwZSI6ImF1dGgiLCJrZXkiOiIweGUwMkUyNTU3YkI4MDdDZjdFMzBDZUY4YzMxNDY5NjNhOGExZDQ0OTYifQ",
+      "payload": "eyJkb21haW4iOiJvbmNoYWluY2l2aWxpemF0aW9uLnJlcGxpdC5hcHAifQ",
+      "signature": "KRA8X0EnRQY/Q5n8dKvjleuyAXivo29ZCPXEjZS+qXNi23golMNLnC8XiSpFABJ/qW6JOw2vuDOUoDhETrigTRw="
+    },
   "miniapp": {
     "version": "1",
     "name": "Onchain Civilization",
