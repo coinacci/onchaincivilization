@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Form,
   FormControl,
@@ -15,7 +14,7 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertCivilizationSchema, type InsertCivilization } from "@shared/schema";
-import { Crown, Scroll, Sparkles } from "lucide-react";
+import { Crown, Scroll } from "lucide-react";
 
 interface CreateCivilizationProps {
   onSubmit: (data: InsertCivilization) => void;
@@ -72,35 +71,6 @@ export function CreateCivilization({
                   </FormControl>
                   <FormDescription>
                     {t("create.nameDescription")}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="motto"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4" />
-                    {t("create.mottoLabel")}{" "}
-                    <span className="text-muted-foreground font-normal">
-                      {t("create.mottoOptional")}
-                    </span>
-                  </FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder={t("create.mottoPlaceholder")}
-                      className="resize-none"
-                      rows={2}
-                      {...field}
-                      data-testid="input-civilization-motto"
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    {t("create.mottoDescription")}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
