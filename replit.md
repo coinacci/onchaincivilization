@@ -64,6 +64,11 @@ A Farcaster-native strategy game where you guide your civilization through the a
 - Configured for Base network (eip155:8453)
 - **Setup Required**: Generate account association signature at https://farcaster.xyz/~/developers
 
+### Navigation Flow (Jan 2026)
+- Auto-redirect from "/" to "/play" when user has existing civilization
+- After civilization creation, UI immediately transitions to game dashboard
+- No page refresh needed - React Query handles state updates
+
 ## Project Structure
 
 ```
