@@ -1,0 +1,91 @@
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import type { DecisionRecord, DecisionAxis } from "@shared/schema";
+import { History, Lightbulb, Coins, Sword, Palette } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { formatDistanceToNow } from "date-fns";
+
+interface HistoryTimelineProps {
+  history: DecisionRecord[];
+  maxItems?: number;
+}
+
+const axisIcons: Record<DecisionAxis, React.ReactNode> = {
+  knowledge: <Lightbulb className="w-4 h-4" />,
+  trade: <Coins className="w-4 h-4" />,
+  power: <Sword className="w-4 h-4" />,
+  culture: <Palette className="w-4 h-4" />,
+};
+
+const axisColors: Record<DecisionAxis, string> = {
+  knowledge: "text-cyan-400 bg-cyan-500/10 border-cyan-500/30",
+  trade: "text-amber-400 bg-amber-500/10 border-amber-500/30",
+  power: "text-red-400 bg-red-500/10 border-red-500/30",
+  culture: "text-purple-400 bg-purple-500/10 border-purple-500/30",
+};
+
+export function HistoryTimeline({
+  history,
+  maxItems = 10,
+}: HistoryTimelineProps) {
+  const displayHistory = history.slice(-maxItems).reverse();
+
+  if (displayHistory.length === 0) {
+    return (
+      <Card className="p-5" data-testid="card-history">
+        <div className="flex items-center gap-2 mb-4">
+          <History className="w-5 h-5 text-primary" />
+          <h3 className="font-semibold">Decision History</h3>
+        </div>
+        <div className="text-center py-8 text-muted-foreground">
+          <History className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <p>No decisions made yet</p>
+          <p className="text-sm">Your civilization's history will be recorded here</p>
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="p-5" data-testid="card-history">
+      <div className="flex items-center gap-2 mb-4">
+        <History className="w-5 h-5 text-primary" />
+        <h3 className="font-semibold">Decision History</h3>
+        <Badge variant="secondary" className="ml-auto">
+          {history.length} total
+        </Badge>
+      </div>
+
+      <div className="relative space-y-0">
+        <div className="absolute left-[11px] top-3 bottom-3 w-0.5 bg-border" />
+
+        {displayHistory.map((record, index) => (
+          <div
+            key={`${record.decisionId}-${record.timestamp}`}
+            className="relative pl-8 pb-4 last:pb-0"
+            data-testid={`history-item-${index}`}
+          >
+            <div
+              className={cn(
+                "absolute left-0 w-6 h-6 rounded-full flex items-center justify-center border-2 bg-background",
+                axisColors[record.axis]
+              )}
+            >
+              {axisIcons[record.axis]}
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-medium text-sm">{record.title}</p>
+                <span className="text-xs text-muted-foreground shrink-0">
+                  {formatDistanceToNow(record.timestamp, { addSuffix: true })}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">{record.optionText}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}

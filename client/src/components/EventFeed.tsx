@@ -1,0 +1,112 @@
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import type { GameEvent } from "@shared/schema";
+import { Bell, User, Globe, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { formatDistanceToNow } from "date-fns";
+
+interface EventFeedProps {
+  events: GameEvent[];
+}
+
+export function EventFeed({ events }: EventFeedProps) {
+  if (events.length === 0) {
+    return (
+      <Card className="p-5" data-testid="card-events">
+        <div className="flex items-center gap-2 mb-4">
+          <Bell className="w-5 h-5 text-primary" />
+          <h3 className="font-semibold">Recent Events</h3>
+        </div>
+        <div className="text-center py-8 text-muted-foreground">
+          <Bell className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <p>No recent events</p>
+          <p className="text-sm">Events affecting your civilization will appear here</p>
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="p-5" data-testid="card-events">
+      <div className="flex items-center gap-2 mb-4">
+        <Bell className="w-5 h-5 text-primary" />
+        <h3 className="font-semibold">Recent Events</h3>
+      </div>
+
+      <div className="space-y-3">
+        {events.map((event) => (
+          <div
+            key={event.id}
+            className={cn(
+              "p-3 rounded-lg border transition-colors",
+              event.type === "global"
+                ? "bg-amber-500/5 border-amber-500/20"
+                : "bg-card border-border"
+            )}
+            data-testid={`event-${event.id}`}
+          >
+            <div className="flex items-start gap-3">
+              <div
+                className={cn(
+                  "p-1.5 rounded-md shrink-0",
+                  event.type === "global"
+                    ? "bg-amber-500/20 text-amber-400"
+                    : "bg-primary/20 text-primary"
+                )}
+              >
+                {event.type === "global" ? (
+                  <Globe className="w-4 h-4" />
+                ) : (
+                  <User className="w-4 h-4" />
+                )}
+              </div>
+
+              <div className="flex-1 space-y-1 min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-medium text-sm truncate">{event.title}</p>
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      "shrink-0 text-xs",
+                      event.type === "global"
+                        ? "text-amber-400 border-amber-500/30"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    {event.type === "global" ? "Global" : "Personal"}
+                  </Badge>
+                </div>
+                <p className="text-sm text-muted-foreground line-clamp-2">
+                  {event.description}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {formatDistanceToNow(event.timestamp, { addSuffix: true })}
+                </p>
+              </div>
+            </div>
+
+            {Object.keys(event.effects).length > 0 && (
+              <div className="flex items-center gap-2 mt-2 pt-2 border-t border-border/50">
+                <Zap className="w-3 h-3 text-muted-foreground" />
+                <div className="flex gap-2 flex-wrap">
+                  {Object.entries(event.effects).map(([stat, change]) => (
+                    <span
+                      key={stat}
+                      className={cn(
+                        "text-xs font-mono",
+                        (change as number) > 0 ? "text-emerald-400" : "text-red-400"
+                      )}
+                    >
+                      {stat}: {(change as number) > 0 ? "+" : ""}
+                      {change}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}

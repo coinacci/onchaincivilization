@@ -1,0 +1,190 @@
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import type { GameState, InsertCivilization } from "@shared/schema";
+import { CreateCivilization } from "@/components/CreateCivilization";
+import { CivilizationHeader } from "@/components/CivilizationHeader";
+import { DecisionCard } from "@/components/DecisionCard";
+import { WorldStatePanel } from "@/components/WorldStatePanel";
+import { HistoryTimeline } from "@/components/HistoryTimeline";
+import { EventFeed } from "@/components/EventFeed";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { RefreshCw, Clock, AlertCircle } from "lucide-react";
+
+function LoadingSkeleton() {
+  return (
+    <div className="container mx-auto px-4 py-8 space-y-6">
+      <Card className="p-6 space-y-4">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-4 w-96" />
+        <div className="grid grid-cols-4 gap-4">
+          <Skeleton className="h-16" />
+          <Skeleton className="h-16" />
+          <Skeleton className="h-16" />
+          <Skeleton className="h-16" />
+        </div>
+      </Card>
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <Skeleton className="h-64" />
+        </div>
+        <div className="space-y-6">
+          <Skeleton className="h-48" />
+          <Skeleton className="h-48" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ErrorState({ error, onRetry }: { error: Error; onRetry: () => void }) {
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <Card className="p-8 text-center space-y-4">
+        <AlertCircle className="w-12 h-12 mx-auto text-destructive" />
+        <h2 className="text-xl font-semibold">Failed to Load Game</h2>
+        <p className="text-muted-foreground">{error.message}</p>
+        <Button onClick={onRetry} data-testid="button-retry">
+          <RefreshCw className="w-4 h-4 mr-2" />
+          Try Again
+        </Button>
+      </Card>
+    </div>
+  );
+}
+
+function WaitingForDecision({
+  nextDecisionTime,
+}: {
+  nextDecisionTime: number | null;
+}) {
+  return (
+    <Card className="p-8 text-center space-y-4 bg-muted/30" data-testid="card-waiting">
+      <Clock className="w-12 h-12 mx-auto text-muted-foreground" />
+      <h3 className="text-xl font-semibold">Awaiting Next Decision</h3>
+      <p className="text-muted-foreground max-w-md mx-auto">
+        The wheels of history turn slowly. Your next opportunity to shape your
+        civilization's destiny will arrive soon.
+      </p>
+      {nextDecisionTime && (
+        <p className="text-sm text-primary font-medium">
+          Time flows, empires rise and fall. Be patient, leader.
+        </p>
+      )}
+    </Card>
+  );
+}
+
+export default function Game() {
+  const { toast } = useToast();
+
+  const {
+    data: gameState,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery<GameState>({
+    queryKey: ["/api/game"],
+    refetchInterval: 30000, // Refetch every 30 seconds
+  });
+
+  const createCivilization = useMutation({
+    mutationFn: async (data: InsertCivilization) => {
+      return apiRequest("POST", "/api/civilization", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/game"] });
+      toast({
+        title: "Civilization Founded!",
+        description: "Your journey through history begins now.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to Found Civilization",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const makeDecision = useMutation({
+    mutationFn: async (optionId: string) => {
+      return apiRequest("POST", "/api/decision", { optionId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/game"] });
+      toast({
+        title: "Decision Made",
+        description: "The course of history has been altered.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to Make Decision",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  if (isLoading) {
+    return <LoadingSkeleton />;
+  }
+
+  if (error) {
+    return <ErrorState error={error as Error} onRetry={() => refetch()} />;
+  }
+
+  // No civilization - show creation
+  if (!gameState?.civilization) {
+    return (
+      <CreateCivilization
+        onSubmit={(data) => createCivilization.mutate(data)}
+        isLoading={createCivilization.isPending}
+      />
+    );
+  }
+
+  const { civilization, currentDecision, recentEvents, worldState, canMakeDecision, nextDecisionTime } =
+    gameState;
+
+  return (
+    <div className="container mx-auto px-4 py-8 space-y-6">
+      {/* Civilization Header with Stats */}
+      <CivilizationHeader
+        civilization={civilization}
+        canMakeDecision={canMakeDecision}
+        nextDecisionTime={nextDecisionTime}
+      />
+
+      {/* Main Content Grid */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Left Column - Decision & History */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Current Decision or Waiting State */}
+          {canMakeDecision && currentDecision ? (
+            <DecisionCard
+              decision={currentDecision}
+              onChoose={(optionId) => makeDecision.mutate(optionId)}
+              disabled={makeDecision.isPending}
+            />
+          ) : (
+            <WaitingForDecision nextDecisionTime={nextDecisionTime} />
+          )}
+
+          {/* Decision History */}
+          <HistoryTimeline history={civilization.decisionHistory} />
+        </div>
+
+        {/* Right Column - World State & Events */}
+        <div className="space-y-6">
+          <WorldStatePanel worldState={worldState} />
+          <EventFeed events={recentEvents} />
+        </div>
+      </div>
+    </div>
+  );
+}

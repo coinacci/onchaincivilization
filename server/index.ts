@@ -1,7 +1,9 @@
 import express, { type Request, Response, NextFunction } from "express";
+import cookieParser from "cookie-parser";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { randomUUID } from "crypto";
 
 const app = express();
 const httpServer = createServer(app);
@@ -21,6 +23,21 @@ app.use(
 );
 
 app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
+
+// Session ID middleware - generates a unique session ID if not present
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (!req.cookies.sessionId) {
+    const sessionId = randomUUID();
+    res.cookie("sessionId", sessionId, {
+      httpOnly: true,
+      maxAge: 365 * 24 * 60 * 60 * 1000, // 1 year
+      sameSite: "lax",
+    });
+    req.cookies.sessionId = sessionId;
+  }
+  next();
+});
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
