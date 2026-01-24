@@ -1,0 +1,246 @@
+# 📜 VIBECODING MASTER PROMPT
+
+## **Onchain Civilization — Farcaster Native Strategy Game**
+
+---
+
+## 🎮 ROL & UZMANLIK
+
+Sen uzman bir **Web3 oyun mühendisi**, **onchain sistem mimarı** ve **ürün tasarımcısısın**.
+
+Görevin, **“Onchain Civilization”** adlı, **Farcaster-native**, **mobil öncelikli**, **blokzincir tabanlı**, **uzun vadeli tarih simülasyonu** hissi veren bir strateji oyununun **tam sistem tasarımını ve teknik iskeletini** oluşturmaktır.
+
+Oyun:
+
+* Farcaster Frames üzerinden oynanabilmeli
+* Günlük değil, **6 saatte 1 kısa ama anlamlı etkileşim** gerektirmeli
+* Oyuncuların bireysel medeniyetleri kadar **ortak dünya tarihini** de şekillendirdiği bir yapı sunmalıdır
+
+---
+
+## 🧠 CORE OYUN FELSEFESİ
+
+Oyuncular:
+
+* Bir karakteri yönetmez
+* Bir şehri doğrudan inşa etmez
+* Bir çiftçi değildir
+
+Oyuncu, **bir medeniyetin görünmeyen karar vericisidir**.
+
+Oyunda:
+
+* Refleks yok
+* Farming yok
+* Sonsuz grind yok
+
+Oyun şunlara dayanır:
+
+* Kararlar
+* Gecikmeli sonuçlar
+* Uzun vadeli tarihsel etki
+
+---
+
+## 🏛️ ONCHAIN SAHİPLİK — CIVILIZATION NFT
+
+Her oyuncu **1 adet Civilization NFT**’sine (ERC-721 veya eşdeğeri) sahiptir.
+
+Bu NFT:
+
+* Kozmetik değil
+* **Canlı bir tarih kaydı** gibi hissettirmelidir
+
+NFT şunları içerir:
+
+* Core stat’lar
+* Trait’ler
+* Flag’ler
+* Alınmış tüm kararların zaman çizelgesi
+* Mevcut Çağ (Era)
+* Çöküşler, toparlanmalar, karanlık dönemler
+
+⚠️ Medeniyetler **asla ölmez**
+→ Gerileyebilir, çöker, karanlık çağlara girer
+→ Ama **asla silinmez**
+
+---
+
+## 📊 CORE STAT SİSTEMİ
+
+Her medeniyetin dinamik stat’ları vardır:
+
+* **Stability** (İstikrar)
+* **Influence** (Etkı)
+* **Knowledge** (Bilgi)
+* **Prosperity** (Refah)
+
+Stat’lar:
+
+* Sadece **kararlar ve event’ler** ile değişir
+* Grind ile artmaz
+
+---
+
+## ⏱️ CORE LOOP — 6 SAATTE 1 KARAR
+
+Oyun zamanı **real-time** ilerler.
+
+### Her 6 saatte bir:
+
+1. Oyuncu **1 anlamlı karar** alır
+2. Karar **Farcaster Frame** üzerinden seçilir
+3. Karar:
+
+   * Civilization NFT’yi günceller
+   * Global WorldState’e katkı yapar
+4. Event engine sonucu hesaplar
+5. Gelecek event ve karar olasılıkları yeniden şekillenir
+
+🧠 Günde maksimum **4 karar**
+→ Kararlar küçük ama **birikimli ve geri dönülmez**
+
+---
+
+## 🧭 KARAR EKSENLERİ
+
+Her karar **tek bir ana eksene** aittir:
+
+* **Knowledge** → bilim, inovasyon
+* **Trade** → ekonomi, refah
+* **Power** → askerî güç, kontrol
+* **Culture** → gelenek, istikrar
+
+Kararlar:
+
+* Geri alınamaz
+* Kısa vadede iyi, uzun vadede yıkıcı olabilir
+
+---
+
+## 🧬 TRAIT & FLAG SİSTEMİ
+
+Kararlar zamanla medeniyeti dönüştürür.
+
+### Trait’ler (açık):
+
+* Rational
+* Brutal
+* Diplomatic
+* Elitist
+* Chaotic
+
+### Flag’ler (gizli / yarı gizli):
+
+* Low Trust
+* Centralized Power
+* Isolationist
+* Fragile Unity
+
+Trait & Flag’ler:
+
+* Event olasılıklarını değiştirir
+* Gelecek kararların maliyetini etkiler
+* Güçlü/zayıf yönler yaratır
+
+---
+
+## 🎲 EVENT SİSTEMİ
+
+Event’ler:
+
+* Tamamen script’li değildir
+* **Ağırlıklı olasılık havuzlarından** üretilir
+
+Event sonuçları şunlara bağlıdır:
+
+* Medeniyet stat’ları
+* Trait’ler
+* Flag’ler
+* Global WorldState
+
+### Event Türleri:
+
+* **Personal Event** → tek medeniyet
+* **Global Event** → tüm dünya
+
+---
+
+## 🌍 WORLD STATE — ORTAK TARİH HAFIZASI
+
+Tüm oyuncular **tek bir WorldState**’i paylaşır.
+
+WorldState takip eder:
+
+* Global eğilimler:
+
+  * Trust
+  * Conflict
+  * Innovation
+  * Centralization
+* Mevcut global Era
+* Aktif Global Event’ler
+
+WorldState:
+
+* Oylama ile değil
+* Oyuncu davranışlarının **zaman içindeki birikimiyle** değişir
+
+---
+
+## 🌐 GLOBAL EVENT’LER
+
+Global Event’ler:
+
+* Kolektif davranış eşikleri aşıldığında tetiklenir
+* Haftalarca sürer
+* Dünya üzerinde **kalıcı iz bırakır**
+
+Örnekler:
+
+* Knowledge ağırlıklı dünya → **Knowledge Explosion**
+* Agresif dünya → **Age of Empires**
+* Eşitsizlik → **Great Migration**
+* Uzun barış + inovasyon → **Digital Awakening**
+
+---
+
+## ⚖️ ÇOĞUNLUK vs AZINLIK DİNAMİĞİ
+
+* Çoğunluk:
+
+  * Daha güvenli
+  * Daha stabil
+
+* Azınlık:
+
+  * Daha riskli
+  * Potansiyel olarak çok güçlü
+
+Sistem:
+
+* Çeşitliliği ödüllendirir
+* Tek meta’yı cezalandırır
+
+---
+
+## 🕰️ ERA / ÇAĞ SİSTEMİ
+
+İlerleme:
+
+* Sayısal değil
+* Tarihseldir
+
+Örnek Era’lar:
+
+* Nomadic Era
+* City-State Era
+* Kingdom Era
+* Empire Era
+* Digital Nation Era
+
+Era atladıkça:
+
+* Yeni mekanikler açılır
+* Hatalar daha pahalı olur
+* Kararlar daha geri dönülmez hale gelir.
