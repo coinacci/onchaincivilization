@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -82,9 +83,13 @@ function WaitingForDecision({
 export default function Game() {
   const { t } = useTranslation();
   const { toast } = useToast();
+  
+  // Local state to hold game state after civilization creation
+  // This ensures immediate UI update in Farcaster Mini App context
+  const [localGameState, setLocalGameState] = useState<GameState | null>(null);
 
   const {
-    data: gameState,
+    data: queryGameState,
     isLoading,
     error,
     refetch,
@@ -92,20 +97,25 @@ export default function Game() {
     queryKey: ["/api/game"],
     refetchInterval: 30000, // Refetch every 30 seconds
   });
+  
+  // Use local state if available (just created), otherwise use query data
+  const gameState = localGameState || queryGameState;
 
   const createCivilization = useMutation({
     mutationFn: async (data: InsertCivilization) => {
-      const response = await apiRequest("POST", "/api/civilization", data);
+      await apiRequest("POST", "/api/civilization", data);
       // After creating civilization, fetch the updated game state
       const gameResponse = await fetch("/api/game", { credentials: "include" });
       return gameResponse.json();
     },
-    onSuccess: async (newGameState: GameState) => {
+    onSuccess: (newGameState: GameState) => {
       toast({
         title: t("errors.civilizationFounded"),
         description: t("errors.journeyBegins"),
       });
-      // Directly update the cache with the new game state
+      // Set local state immediately for instant UI update
+      setLocalGameState(newGameState);
+      // Also update the query cache for consistency
       queryClient.setQueryData(["/api/game"], newGameState);
     },
     onError: (error: Error) => {
