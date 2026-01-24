@@ -2,9 +2,16 @@ import { sdk } from "@farcaster/miniapp-sdk";
 
 let cachedFid: string | null = null;
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  return Promise.race([
+    promise,
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))
+  ]);
+}
+
 export async function initializeFarcaster(): Promise<string | null> {
   try {
-    const context = await sdk.context;
+    const context = await withTimeout(sdk.context, 1500);
     if (context?.user?.fid) {
       cachedFid = String(context.user.fid);
       console.log("Farcaster FID cached:", cachedFid);
