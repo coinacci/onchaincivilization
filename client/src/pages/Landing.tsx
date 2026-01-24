@@ -51,11 +51,7 @@ export default function Landing() {
               <span className="text-foreground">{t("hero.title2")}</span>
             </h1>
             
-            <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              {t("hero.subtitle")}
-            </p>
-            
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
               {hasCivilization ? (
                 <>
                   <Button
@@ -220,12 +216,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-8 border-t border-border/50">
-        <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>{t("footer.text")}</p>
-        </div>
-      </footer>
     </div>
   );
 }
