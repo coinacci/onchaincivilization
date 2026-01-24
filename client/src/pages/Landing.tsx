@@ -192,30 +192,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 border-t border-border/50">
-        <div className="container mx-auto px-4">
-          <Card className="max-w-3xl mx-auto p-8 md:p-12 text-center space-y-6 bg-gradient-to-br from-primary/5 to-transparent border-primary/20">
-            <Crown className="w-16 h-16 mx-auto text-primary" />
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-gradient-gold">
-              {t("cta.title")}
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-lg mx-auto">
-              {t("cta.subtitle")}
-            </p>
-            <Button
-              size="lg"
-              onClick={() => setLocation("/play")}
-              className="text-lg px-8 py-6"
-              data-testid="button-start-cta"
-            >
-              <Crown className="w-5 h-5 mr-2" />
-              {t("cta.button")}
-            </Button>
-          </Card>
-        </div>
-      </section>
-
     </div>
   );
 }
