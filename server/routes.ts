@@ -3,6 +3,8 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertCivilizationSchema } from "@shared/schema";
 import { z } from "zod";
+import path from "path";
+import fs from "fs";
 
 // Helper to get session ID from request
 function getSessionId(req: Request): string {
@@ -14,6 +16,21 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // Serve farcaster.json manifest at /.well-known/farcaster.json
+  app.get("/.well-known/farcaster.json", (_req: Request, res: Response) => {
+    try {
+      const manifestPath = path.resolve(process.cwd(), "public/.well-known/farcaster.json");
+      if (fs.existsSync(manifestPath)) {
+        const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+        res.json(manifest);
+      } else {
+        res.status(404).json({ error: "Manifest not found" });
+      }
+    } catch (error) {
+      console.error("Error serving farcaster.json:", error);
+      res.status(500).json({ error: "Failed to serve manifest" });
+    }
+  });
   // Get game state
   app.get("/api/game", async (req: Request, res: Response) => {
     try {

@@ -56,6 +56,12 @@ A Farcaster-native strategy game where you guide your civilization through the a
 - Can add Base network to wallet if missing
 - All wallet UI strings are translated
 
+### Farcaster Mini App Manifest
+- Manifest file at `public/.well-known/farcaster.json`
+- Served at `/.well-known/farcaster.json` endpoint
+- Configured for Base network (eip155:8453)
+- **Setup Required**: Generate account association signature at https://farcaster.xyz/~/developers
+
 ## Project Structure
 
 ```

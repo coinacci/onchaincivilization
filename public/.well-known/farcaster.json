@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "eyJmaWQiOjAsInR5cGUiOiJjdXN0b2R5Iiwia2V5IjoiMHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0",
+    "payload": "eyJkb21haW4iOiJvbmNoYWluLWNpdmlsaXphdGlvbi5yZXBsaXQuYXBwIn0",
+    "signature": "PLACEHOLDER_SIGNATURE_GENERATE_AT_FARCASTER_DEVELOPER_TOOLS"
+  },
+  "miniapp": {
+    "version": "1",
+    "name": "Onchain Civilization",
+    "description": "A Farcaster-native strategy game where you guide your civilization through the ages. One decision every 6 hours. No farming. No grinding. Just the weight of consequence.",
+    "iconUrl": "https://onchain-civilization.replit.app/icon.png",
+    "homeUrl": "https://onchain-civilization.replit.app",
+    "canonicalDomain": "onchain-civilization.replit.app",
+    "splashImageUrl": "https://onchain-civilization.replit.app/splash.png",
+    "splashBackgroundColor": "#0f172a",
+    "webhookUrl": "https://onchain-civilization.replit.app/api/webhook",
+    "requiredChains": ["eip155:8453"],
+    "tags": ["strategy", "civilization", "onchain", "game"],
+    "primaryCategory": "game",
+    "subtitle": "Shape History Through Decisive Moments",
+    "buttonTitle": "Begin Your Legacy",
+    "tagline": "One decision every 6 hours. No farming. Just consequence.",
+    "ogTitle": "Onchain Civilization",
+    "ogDescription": "A Farcaster-native strategy game where you guide your civilization through the ages.",
+    "ogImageUrl": "https://onchain-civilization.replit.app/og-image.png",
+    "heroImageUrl": "https://onchain-civilization.replit.app/hero.png",
+    "imageUrl": "https://onchain-civilization.replit.app/feed-image.png",
+    "screenshotUrls": []
+  }
+}
