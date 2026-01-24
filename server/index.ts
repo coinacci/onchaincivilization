@@ -4,6 +4,7 @@ import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { randomUUID } from "crypto";
+import path from "path";
 
 const app = express();
 const httpServer = createServer(app);

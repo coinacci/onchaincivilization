@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from "express";
+import express, { type Express, type Request, type Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertCivilizationSchema } from "@shared/schema";
@@ -16,6 +16,14 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // Serve static files from public folder (icons, splash, etc.)
+  const publicPath = path.resolve(process.cwd(), "public");
+  app.use("/icon.png", express.static(path.join(publicPath, "icon.png")));
+  app.use("/splash.png", express.static(path.join(publicPath, "splash.png")));
+  app.use("/hero.png", express.static(path.join(publicPath, "hero.png")));
+  app.use("/og-image.png", express.static(path.join(publicPath, "og-image.png")));
+  app.use("/feed-image.png", express.static(path.join(publicPath, "feed-image.png")));
+
   // Serve farcaster.json manifest at /.well-known/farcaster.json
   app.get("/.well-known/farcaster.json", (_req: Request, res: Response) => {
     try {
