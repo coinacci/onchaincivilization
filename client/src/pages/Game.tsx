@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useLocation, useSearch } from "wouter";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { GameState, InsertCivilization } from "@shared/schema";
@@ -83,10 +84,17 @@ function WaitingForDecision({
 export default function Game() {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const searchString = useSearch();
+  
+  // Check if user wants to start a new game
+  const searchParams = new URLSearchParams(searchString);
+  const wantsNewGame = searchParams.get("new") === "true";
   
   // Local state to hold game state after civilization creation
   // This ensures immediate UI update in Farcaster Mini App context
   const [localGameState, setLocalGameState] = useState<GameState | null>(null);
+  const [isResetting, setIsResetting] = useState(false);
 
   const {
     data: queryGameState,
@@ -100,6 +108,21 @@ export default function Game() {
   
   // Use local state if available (just created), otherwise use query data
   const gameState = localGameState || queryGameState;
+  
+  // Handle new game request - reset existing civilization
+  useEffect(() => {
+    if (wantsNewGame && gameState?.civilization && !isResetting) {
+      setIsResetting(true);
+      fetch("/api/game", { method: "DELETE", credentials: "include" })
+        .then(() => {
+          setLocalGameState(null);
+          queryClient.invalidateQueries({ queryKey: ["/api/game"] });
+          // Remove the ?new=true from URL
+          setLocation("/play", { replace: true });
+        })
+        .finally(() => setIsResetting(false));
+    }
+  }, [wantsNewGame, gameState?.civilization, isResetting, setLocation]);
 
   const createCivilization = useMutation({
     mutationFn: async (data: InsertCivilization) => {
@@ -169,7 +192,7 @@ export default function Game() {
     },
   });
 
-  if (isLoading) {
+  if (isLoading || isResetting) {
     return <LoadingSkeleton />;
   }
 

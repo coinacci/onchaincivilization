@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -13,12 +14,21 @@ import {
   Sparkles,
   BookOpen,
   TrendingUp,
+  PlayCircle,
 } from "lucide-react";
 import { useLocation } from "wouter";
+import type { GameState } from "@shared/schema";
 
 export default function Landing() {
   const { t } = useTranslation();
   const [, setLocation] = useLocation();
+  
+  // Check if user has existing civilization
+  const { data: gameState } = useQuery<GameState>({
+    queryKey: ["/api/game"],
+  });
+  
+  const hasCivilization = !!gameState?.civilization;
 
   return (
     <div className="min-h-screen">
@@ -46,16 +56,41 @@ export default function Landing() {
             </p>
             
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button
-                size="lg"
-                onClick={() => setLocation("/play")}
-                className="text-lg px-8 py-6"
-                data-testid="button-start-playing"
-              >
-                <Crown className="w-5 h-5 mr-2" />
-                {t("hero.startButton")}
-                <ChevronRight className="w-5 h-5 ml-2" />
-              </Button>
+              {hasCivilization ? (
+                <>
+                  <Button
+                    size="lg"
+                    onClick={() => setLocation("/play")}
+                    className="text-lg px-8 py-6"
+                    data-testid="button-continue-playing"
+                  >
+                    <PlayCircle className="w-5 h-5 mr-2" />
+                    {t("hero.continueButton")}
+                    <ChevronRight className="w-5 h-5 ml-2" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={() => setLocation("/play?new=true")}
+                    className="text-lg px-8 py-6"
+                    data-testid="button-start-new"
+                  >
+                    <Crown className="w-5 h-5 mr-2" />
+                    {t("hero.newGameButton")}
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  size="lg"
+                  onClick={() => setLocation("/play")}
+                  className="text-lg px-8 py-6"
+                  data-testid="button-start-playing"
+                >
+                  <Crown className="w-5 h-5 mr-2" />
+                  {t("hero.startButton")}
+                  <ChevronRight className="w-5 h-5 ml-2" />
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="lg"

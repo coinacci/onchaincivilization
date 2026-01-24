@@ -12,6 +12,8 @@ const resources = {
         title2: "Civilization",
         subtitle: "Shape history through decisive moments. One decision every 6 hours. No farming. No grinding. Just the weight of consequence.",
         startButton: "Begin Your Legacy",
+        continueButton: "Continue Your Legacy",
+        newGameButton: "Start New Legacy",
         learnMore: "Learn More",
       },
       features: {
@@ -306,6 +308,8 @@ const resources = {
         title2: "Medeniyet",
         subtitle: "Tarihi belirleyici anlarla şekillendir. Her 6 saatte bir karar. Farming yok. Grinding yok. Sadece sonuçların ağırlığı.",
         startButton: "Mirasını Başlat",
+        continueButton: "Mirasını Devam Ettir",
+        newGameButton: "Yeni Miras Başlat",
         learnMore: "Daha Fazla Bilgi",
       },
       features: {
@@ -600,6 +604,8 @@ const resources = {
         title2: "Onchain",
         subtitle: "Da forma a la historia a través de momentos decisivos. Una decisión cada 6 horas. Sin farming. Sin grinding. Solo el peso de las consecuencias.",
         startButton: "Comienza Tu Legado",
+        continueButton: "Continúa Tu Legado",
+        newGameButton: "Nuevo Legado",
         learnMore: "Más Información",
       },
       features: {
