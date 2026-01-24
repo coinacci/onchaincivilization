@@ -97,12 +97,14 @@ export default function Game() {
     mutationFn: async (data: InsertCivilization) => {
       return apiRequest("POST", "/api/civilization", data);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/game"] });
+    onSuccess: async () => {
       toast({
         title: t("errors.civilizationFounded"),
         description: t("errors.journeyBegins"),
       });
+      // Invalidate and refetch to update the game state
+      await queryClient.invalidateQueries({ queryKey: ["/api/game"] });
+      await refetch();
     },
     onError: (error: Error) => {
       toast({
