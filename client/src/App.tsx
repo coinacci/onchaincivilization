@@ -10,7 +10,19 @@ import NotFound from "@/pages/not-found";
 import Landing from "@/pages/Landing";
 import Game from "@/pages/Game";
 import type { GameState } from "@shared/schema";
+import { sdk } from "@farcaster/miniapp-sdk";
 import "./lib/i18n";
+
+// Initialize Farcaster Mini App SDK and signal ready
+// This dismisses the splash screen in Farcaster/Warpcast
+if (typeof window !== "undefined") {
+  try {
+    sdk.actions.ready();
+  } catch (e) {
+    // Not in Mini App context - this is expected for browser
+    console.log("Not in Farcaster Mini App context");
+  }
+}
 
 function AutoRedirect() {
   const [location, setLocation] = useLocation();
