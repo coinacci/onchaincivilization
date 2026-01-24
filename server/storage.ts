@@ -428,7 +428,7 @@ export class MemStorage implements IStorage {
       stats: {
         stability: 50,
         influence: 50,
-        knowledge: 50,
+        knowledge: 20,
         prosperity: 50,
       },
       era: "nomadic",
