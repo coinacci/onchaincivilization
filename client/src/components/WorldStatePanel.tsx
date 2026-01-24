@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { WorldState, GameEvent } from "@shared/schema";
@@ -25,11 +26,13 @@ interface GlobalTrendProps {
 }
 
 function GlobalTrend({ label, value, icon, color }: GlobalTrendProps) {
+  const { t } = useTranslation();
+  
   const getLevel = (val: number) => {
-    if (val < 25) return "Low";
-    if (val < 50) return "Moderate";
-    if (val < 75) return "High";
-    return "Extreme";
+    if (val < 25) return t("trends.low");
+    if (val < 50) return t("trends.moderate");
+    if (val < 75) return t("trends.high");
+    return t("trends.extreme");
   };
 
   return (
@@ -57,10 +60,10 @@ function GlobalEventCard({ event }: { event: GameEvent }) {
   return (
     <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
       <div className="flex items-start gap-2">
-        <Zap className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
+        <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
         <div className="space-y-1">
-          <p className="text-sm font-medium text-amber-200">{event.title}</p>
-          <p className="text-xs text-amber-200/70">{event.description}</p>
+          <p className="text-sm font-medium text-amber-700 dark:text-amber-200">{event.title}</p>
+          <p className="text-xs text-amber-600 dark:text-amber-200/70">{event.description}</p>
         </div>
       </div>
     </div>
@@ -68,55 +71,57 @@ function GlobalEventCard({ event }: { event: GameEvent }) {
 }
 
 export function WorldStatePanel({ worldState }: WorldStatePanelProps) {
+  const { t } = useTranslation();
+
   return (
     <Card className="p-5 space-y-5" data-testid="card-world-state">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
           <Globe className="w-5 h-5 text-primary" />
-          <h3 className="font-semibold">World State</h3>
+          <h3 className="font-semibold">{t("game.worldState")}</h3>
         </div>
         <EraBadge era={worldState.currentEra} size="sm" />
       </div>
 
       <div className="space-y-1">
         <GlobalTrend
-          label="Global Trust"
+          label={t("trends.globalTrust")}
           value={worldState.globalTrust}
           icon={<Heart className="w-4 h-4" />}
-          color="text-emerald-400"
+          color="text-emerald-500 dark:text-emerald-400"
         />
         <GlobalTrend
-          label="Conflict Level"
+          label={t("trends.conflictLevel")}
           value={worldState.globalConflict}
           icon={<Swords className="w-4 h-4" />}
-          color="text-red-400"
+          color="text-red-500 dark:text-red-400"
         />
         <GlobalTrend
-          label="Innovation"
+          label={t("trends.innovation")}
           value={worldState.globalInnovation}
           icon={<Lightbulb className="w-4 h-4" />}
-          color="text-cyan-400"
+          color="text-cyan-500 dark:text-cyan-400"
         />
         <GlobalTrend
-          label="Centralization"
+          label={t("trends.centralization")}
           value={worldState.globalCentralization}
           icon={<Building className="w-4 h-4" />}
-          color="text-purple-400"
+          color="text-purple-500 dark:text-purple-400"
         />
       </div>
 
       <div className="flex items-center gap-2 pt-2 border-t border-border/50">
         <Users className="w-4 h-4 text-muted-foreground" />
         <span className="text-sm text-muted-foreground">
-          {worldState.totalCivilizations} Civilizations in the World
+          {worldState.totalCivilizations} {t("game.civilizations")}
         </span>
       </div>
 
       {worldState.activeGlobalEvents.length > 0 && (
         <div className="space-y-2 pt-2 border-t border-border/50">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-amber-400 border-amber-500/30 bg-amber-500/10">
-              Active Global Events
+            <Badge variant="outline" className="text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10">
+              {t("game.activeGlobalEvents")}
             </Badge>
           </div>
           <div className="space-y-2">

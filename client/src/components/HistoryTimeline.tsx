@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { DecisionRecord, DecisionAxis } from "@shared/schema";
@@ -18,16 +19,17 @@ const axisIcons: Record<DecisionAxis, React.ReactNode> = {
 };
 
 const axisColors: Record<DecisionAxis, string> = {
-  knowledge: "text-cyan-400 bg-cyan-500/10 border-cyan-500/30",
-  trade: "text-amber-400 bg-amber-500/10 border-amber-500/30",
-  power: "text-red-400 bg-red-500/10 border-red-500/30",
-  culture: "text-purple-400 bg-purple-500/10 border-purple-500/30",
+  knowledge: "text-cyan-500 dark:text-cyan-400 bg-cyan-500/10 border-cyan-500/30",
+  trade: "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30",
+  power: "text-red-500 dark:text-red-400 bg-red-500/10 border-red-500/30",
+  culture: "text-purple-500 dark:text-purple-400 bg-purple-500/10 border-purple-500/30",
 };
 
 export function HistoryTimeline({
   history,
   maxItems = 10,
 }: HistoryTimelineProps) {
+  const { t } = useTranslation();
   const displayHistory = history.slice(-maxItems).reverse();
 
   if (displayHistory.length === 0) {
@@ -35,12 +37,12 @@ export function HistoryTimeline({
       <Card className="p-5" data-testid="card-history">
         <div className="flex items-center gap-2 mb-4">
           <History className="w-5 h-5 text-primary" />
-          <h3 className="font-semibold">Decision History</h3>
+          <h3 className="font-semibold">{t("game.decisionHistory")}</h3>
         </div>
         <div className="text-center py-8 text-muted-foreground">
           <History className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p>No decisions made yet</p>
-          <p className="text-sm">Your civilization's history will be recorded here</p>
+          <p>{t("game.noDecisions")}</p>
+          <p className="text-sm">{t("game.historyRecorded")}</p>
         </div>
       </Card>
     );
@@ -50,9 +52,9 @@ export function HistoryTimeline({
     <Card className="p-5" data-testid="card-history">
       <div className="flex items-center gap-2 mb-4">
         <History className="w-5 h-5 text-primary" />
-        <h3 className="font-semibold">Decision History</h3>
+        <h3 className="font-semibold">{t("game.decisionHistory")}</h3>
         <Badge variant="secondary" className="ml-auto">
-          {history.length} total
+          {history.length} {t("game.total")}
         </Badge>
       </div>
 

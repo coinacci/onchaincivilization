@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -16,6 +17,7 @@ import {
 import { useLocation } from "wouter";
 
 export default function Landing() {
+  const { t } = useTranslation();
   const [, setLocation] = useLocation();
 
   return (
@@ -30,18 +32,17 @@ export default function Landing() {
           <div className="max-w-4xl mx-auto text-center space-y-8">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium">
               <Zap className="w-4 h-4" />
-              Onchain Strategy Game
+              {t("hero.badge")}
             </div>
             
             <h1 className="text-5xl md:text-7xl font-serif font-bold leading-tight">
-              <span className="text-gradient-gold">Onchain</span>
+              <span className="text-gradient-gold">{t("hero.title1")}</span>
               <br />
-              <span className="text-foreground">Civilization</span>
+              <span className="text-foreground">{t("hero.title2")}</span>
             </h1>
             
             <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Shape history through decisive moments. One decision every 6 hours.
-              No farming. No grinding. Just the weight of consequence.
+              {t("hero.subtitle")}
             </p>
             
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -52,7 +53,7 @@ export default function Landing() {
                 data-testid="button-start-playing"
               >
                 <Crown className="w-5 h-5 mr-2" />
-                Begin Your Legacy
+                {t("hero.startButton")}
                 <ChevronRight className="w-5 h-5 ml-2" />
               </Button>
               <Button
@@ -65,7 +66,7 @@ export default function Landing() {
                 }}
               >
                 <Scroll className="w-5 h-5 mr-2" />
-                Learn More
+                {t("hero.learnMore")}
               </Button>
             </div>
           </div>
@@ -77,44 +78,43 @@ export default function Landing() {
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-serif font-bold mb-4">
-              A New Kind of Strategy
+              {t("features.title")}
             </h2>
             <p className="text-lg text-muted-foreground">
-              You are not a character. You are not a builder. 
-              You are the invisible hand guiding your civilization through time.
+              {t("features.subtitle")}
             </p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
             <FeatureCard
               icon={<Clock className="w-8 h-8" />}
-              title="6-Hour Decisions"
-              description="Every 6 hours, you face one meaningful choice. Decisions are irreversible and shape your civilization's destiny."
+              title={t("features.decision.title")}
+              description={t("features.decision.description")}
             />
             <FeatureCard
               icon={<Brain className="w-8 h-8" />}
-              title="No Grinding"
-              description="No farming, no reflexes, no endless clicking. Just careful thought and the patience to see consequences unfold."
+              title={t("features.noGrind.title")}
+              description={t("features.noGrind.description")}
             />
             <FeatureCard
               icon={<Globe className="w-8 h-8" />}
-              title="Shared World"
-              description="All civilizations share a single world state. Your actions affect global trends that ripple through history."
+              title={t("features.sharedWorld.title")}
+              description={t("features.sharedWorld.description")}
             />
             <FeatureCard
               icon={<Scroll className="w-8 h-8" />}
-              title="Living History"
-              description="Your civilization NFT is a living record - every decision, every era, every rise and fall preserved onchain."
+              title={t("features.history.title")}
+              description={t("features.history.description")}
             />
             <FeatureCard
               icon={<Zap className="w-8 h-8" />}
-              title="Global Events"
-              description="When collective behavior reaches thresholds, world-altering events emerge - from Knowledge Explosions to Ages of Empire."
+              title={t("features.globalEvents.title")}
+              description={t("features.globalEvents.description")}
             />
             <FeatureCard
               icon={<Crown className="w-8 h-8" />}
-              title="Eternal Civilizations"
-              description="Civilizations never die. They may collapse, enter dark ages, but their history and potential remain forever."
+              title={t("features.eternal.title")}
+              description={t("features.eternal.description")}
             />
           </div>
         </div>
@@ -125,38 +125,37 @@ export default function Landing() {
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-serif font-bold mb-4">
-              Four Pillars of Power
+              {t("stats.title")}
             </h2>
             <p className="text-lg text-muted-foreground">
-              Every civilization is defined by four core attributes, 
-              shaped solely by the decisions you make.
+              {t("stats.subtitle")}
             </p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
             <StatCard
               icon={<Shield className="w-6 h-6" />}
-              name="Stability"
-              description="Internal cohesion and resistance to chaos"
-              color="text-blue-400"
+              name={t("stats.stability.name")}
+              description={t("stats.stability.description")}
+              color="text-blue-500 dark:text-blue-400"
             />
             <StatCard
               icon={<Sparkles className="w-6 h-6" />}
-              name="Influence"
-              description="Soft power and diplomatic weight"
-              color="text-purple-400"
+              name={t("stats.influence.name")}
+              description={t("stats.influence.description")}
+              color="text-purple-500 dark:text-purple-400"
             />
             <StatCard
               icon={<BookOpen className="w-6 h-6" />}
-              name="Knowledge"
-              description="Scientific and cultural advancement"
-              color="text-amber-400"
+              name={t("stats.knowledge.name")}
+              description={t("stats.knowledge.description")}
+              color="text-amber-600 dark:text-amber-400"
             />
             <StatCard
               icon={<TrendingUp className="w-6 h-6" />}
-              name="Prosperity"
-              description="Economic wealth and resources"
-              color="text-emerald-400"
+              name={t("stats.prosperity.name")}
+              description={t("stats.prosperity.description")}
+              color="text-emerald-500 dark:text-emerald-400"
             />
           </div>
         </div>
@@ -168,10 +167,10 @@ export default function Landing() {
           <Card className="max-w-3xl mx-auto p-8 md:p-12 text-center space-y-6 bg-gradient-to-br from-primary/5 to-transparent border-primary/20">
             <Crown className="w-16 h-16 mx-auto text-primary" />
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-gradient-gold">
-              Ready to Shape History?
+              {t("cta.title")}
             </h2>
             <p className="text-lg text-muted-foreground max-w-lg mx-auto">
-              Found your civilization today. Your first decision awaits.
+              {t("cta.subtitle")}
             </p>
             <Button
               size="lg"
@@ -180,7 +179,7 @@ export default function Landing() {
               data-testid="button-start-cta"
             >
               <Crown className="w-5 h-5 mr-2" />
-              Found Your Civilization
+              {t("cta.button")}
             </Button>
           </Card>
         </div>
@@ -189,7 +188,7 @@ export default function Landing() {
       {/* Footer */}
       <footer className="py-8 border-t border-border/50">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>Onchain Civilization - A Farcaster Native Strategy Game</p>
+          <p>{t("footer.text")}</p>
         </div>
       </footer>
     </div>

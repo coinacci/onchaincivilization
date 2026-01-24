@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Civilization } from "@shared/schema";
@@ -25,6 +26,8 @@ export function CivilizationHeader({
   canMakeDecision,
   nextDecisionTime,
 }: CivilizationHeaderProps) {
+  const { t } = useTranslation();
+
   return (
     <Card className="p-6 space-y-6" data-testid="card-civilization-header">
       <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -45,45 +48,45 @@ export function CivilizationHeader({
 
         <div className="text-right space-y-1">
           {canMakeDecision ? (
-            <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
-              Decision Available
+            <Badge className="bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+              {t("game.decisionAvailable")}
             </Badge>
           ) : nextDecisionTime ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Clock className="w-4 h-4" />
               <span>
-                Next decision{" "}
+                {t("game.nextDecision")}{" "}
                 {formatDistanceToNow(nextDecisionTime, { addSuffix: true })}
               </span>
             </div>
           ) : null}
           <p className="text-xs text-muted-foreground">
-            Founded {formatDistanceToNow(civilization.createdAt, { addSuffix: true })}
+            {t("game.founded")} {formatDistanceToNow(civilization.createdAt, { addSuffix: true })}
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatBar
-          label="Stability"
+          label={t("stats.stability.name")}
           value={civilization.stats.stability}
           icon={<Shield className="w-4 h-4" />}
           color="blue"
         />
         <StatBar
-          label="Influence"
+          label={t("stats.influence.name")}
           value={civilization.stats.influence}
           icon={<Sparkles className="w-4 h-4" />}
           color="purple"
         />
         <StatBar
-          label="Knowledge"
+          label={t("stats.knowledge.name")}
           value={civilization.stats.knowledge}
           icon={<BookOpen className="w-4 h-4" />}
           color="gold"
         />
         <StatBar
-          label="Prosperity"
+          label={t("stats.prosperity.name")}
           value={civilization.stats.prosperity}
           icon={<TrendingUp className="w-4 h-4" />}
           color="green"
@@ -93,7 +96,7 @@ export function CivilizationHeader({
       <div className="flex flex-wrap gap-4">
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Traits
+            {t("game.traits")}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {civilization.traits.length > 0 ? (
@@ -102,7 +105,7 @@ export function CivilizationHeader({
               ))
             ) : (
               <span className="text-sm text-muted-foreground">
-                No traits developed yet
+                {t("game.noTraits")}
               </span>
             )}
           </div>
@@ -111,7 +114,7 @@ export function CivilizationHeader({
         {civilization.flags.length > 0 && (
           <div className="space-y-2">
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Hidden Aspects
+              {t("game.hiddenAspects")}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {civilization.flags.map((flag, index) => (

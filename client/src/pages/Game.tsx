@@ -1,4 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { GameState, InsertCivilization } from "@shared/schema";
@@ -40,15 +41,16 @@ function LoadingSkeleton() {
 }
 
 function ErrorState({ error, onRetry }: { error: Error; onRetry: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className="container mx-auto px-4 py-8">
       <Card className="p-8 text-center space-y-4">
         <AlertCircle className="w-12 h-12 mx-auto text-destructive" />
-        <h2 className="text-xl font-semibold">Failed to Load Game</h2>
+        <h2 className="text-xl font-semibold">{t("errors.loadFailed")}</h2>
         <p className="text-muted-foreground">{error.message}</p>
         <Button onClick={onRetry} data-testid="button-retry">
           <RefreshCw className="w-4 h-4 mr-2" />
-          Try Again
+          {t("errors.tryAgain")}
         </Button>
       </Card>
     </div>
@@ -60,17 +62,17 @@ function WaitingForDecision({
 }: {
   nextDecisionTime: number | null;
 }) {
+  const { t } = useTranslation();
   return (
     <Card className="p-8 text-center space-y-4 bg-muted/30" data-testid="card-waiting">
       <Clock className="w-12 h-12 mx-auto text-muted-foreground" />
-      <h3 className="text-xl font-semibold">Awaiting Next Decision</h3>
+      <h3 className="text-xl font-semibold">{t("game.waitingTitle")}</h3>
       <p className="text-muted-foreground max-w-md mx-auto">
-        The wheels of history turn slowly. Your next opportunity to shape your
-        civilization's destiny will arrive soon.
+        {t("game.waitingText")}
       </p>
       {nextDecisionTime && (
         <p className="text-sm text-primary font-medium">
-          Time flows, empires rise and fall. Be patient, leader.
+          {t("game.waitingPatience")}
         </p>
       )}
     </Card>
@@ -78,6 +80,7 @@ function WaitingForDecision({
 }
 
 export default function Game() {
+  const { t } = useTranslation();
   const { toast } = useToast();
 
   const {
@@ -97,13 +100,13 @@ export default function Game() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/game"] });
       toast({
-        title: "Civilization Founded!",
-        description: "Your journey through history begins now.",
+        title: t("errors.civilizationFounded"),
+        description: t("errors.journeyBegins"),
       });
     },
     onError: (error: Error) => {
       toast({
-        title: "Failed to Found Civilization",
+        title: t("errors.foundFailed"),
         description: error.message,
         variant: "destructive",
       });
@@ -117,13 +120,13 @@ export default function Game() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/game"] });
       toast({
-        title: "Decision Made",
-        description: "The course of history has been altered.",
+        title: t("errors.decisionMade"),
+        description: t("errors.historyAltered"),
       });
     },
     onError: (error: Error) => {
       toast({
-        title: "Failed to Make Decision",
+        title: t("errors.decisionFailed"),
         description: error.message,
         variant: "destructive",
       });

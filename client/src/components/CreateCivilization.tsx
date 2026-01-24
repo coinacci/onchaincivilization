@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,7 @@ export function CreateCivilization({
   onSubmit,
   isLoading = false,
 }: CreateCivilizationProps) {
+  const { t } = useTranslation();
   const form = useForm<InsertCivilization>({
     resolver: zodResolver(insertCivilizationSchema),
     defaultValues: {
@@ -34,7 +36,7 @@ export function CreateCivilization({
   });
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4">
       <Card className="w-full max-w-lg p-8 space-y-8" data-testid="card-create-civilization">
         <div className="text-center space-y-4">
           <div className="w-20 h-20 mx-auto rounded-full bg-primary/10 flex items-center justify-center border border-primary/30">
@@ -42,11 +44,10 @@ export function CreateCivilization({
           </div>
           <div className="space-y-2">
             <h1 className="text-3xl font-serif font-bold text-gradient-gold">
-              Found Your Civilization
+              {t("create.title")}
             </h1>
             <p className="text-muted-foreground">
-              Name your civilization and begin your journey through the ages.
-              Your decisions will shape history.
+              {t("create.subtitle")}
             </p>
           </div>
         </div>
@@ -60,17 +61,17 @@ export function CreateCivilization({
                 <FormItem>
                   <FormLabel className="flex items-center gap-2">
                     <Scroll className="w-4 h-4" />
-                    Civilization Name
+                    {t("create.nameLabel")}
                   </FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="e.g., The Eternal Empire"
+                      placeholder={t("create.namePlaceholder")}
                       {...field}
                       data-testid="input-civilization-name"
                     />
                   </FormControl>
                   <FormDescription>
-                    Choose a name that will echo through the ages
+                    {t("create.nameDescription")}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -84,14 +85,14 @@ export function CreateCivilization({
                 <FormItem>
                   <FormLabel className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4" />
-                    Civilization Motto{" "}
+                    {t("create.mottoLabel")}{" "}
                     <span className="text-muted-foreground font-normal">
-                      (optional)
+                      {t("create.mottoOptional")}
                     </span>
                   </FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="e.g., Through knowledge, we prevail"
+                      placeholder={t("create.mottoPlaceholder")}
                       className="resize-none"
                       rows={2}
                       {...field}
@@ -99,7 +100,7 @@ export function CreateCivilization({
                     />
                   </FormControl>
                   <FormDescription>
-                    A guiding principle for your people
+                    {t("create.mottoDescription")}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -116,12 +117,12 @@ export function CreateCivilization({
               {isLoading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
-                  Founding...
+                  {t("create.submitting")}
                 </>
               ) : (
                 <>
                   <Crown className="w-4 h-4 mr-2" />
-                  Found Civilization
+                  {t("create.submitButton")}
                 </>
               )}
             </Button>
@@ -130,10 +131,10 @@ export function CreateCivilization({
 
         <div className="text-center">
           <p className="text-xs text-muted-foreground">
-            Starting Stats: 50 Stability, 50 Influence, 50 Knowledge, 50 Prosperity
+            {t("create.startingStats")}
           </p>
           <p className="text-xs text-muted-foreground">
-            Era: Nomadic Era
+            {t("create.startingEra")}
           </p>
         </div>
       </Card>

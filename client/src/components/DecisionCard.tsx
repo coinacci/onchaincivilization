@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,30 +22,26 @@ interface DecisionCardProps {
 
 const axisConfig: Record<
   DecisionAxis,
-  { icon: React.ReactNode; label: string; color: string; bgColor: string }
+  { icon: React.ReactNode; color: string; bgColor: string }
 > = {
   knowledge: {
     icon: <Lightbulb className="w-5 h-5" />,
-    label: "Knowledge",
-    color: "text-cyan-400",
+    color: "text-cyan-500 dark:text-cyan-400",
     bgColor: "bg-cyan-500/10 border-cyan-500/30",
   },
   trade: {
     icon: <Coins className="w-5 h-5" />,
-    label: "Trade",
-    color: "text-amber-400",
+    color: "text-amber-600 dark:text-amber-400",
     bgColor: "bg-amber-500/10 border-amber-500/30",
   },
   power: {
     icon: <Sword className="w-5 h-5" />,
-    label: "Power",
-    color: "text-red-400",
+    color: "text-red-500 dark:text-red-400",
     bgColor: "bg-red-500/10 border-red-500/30",
   },
   culture: {
     icon: <Palette className="w-5 h-5" />,
-    label: "Culture",
-    color: "text-purple-400",
+    color: "text-purple-500 dark:text-purple-400",
     bgColor: "bg-purple-500/10 border-purple-500/30",
   },
 };
@@ -54,6 +51,7 @@ export function DecisionCard({
   onChoose,
   disabled = false,
 }: DecisionCardProps) {
+  const { t } = useTranslation();
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const config = axisConfig[decision.axis];
@@ -96,7 +94,7 @@ export function DecisionCard({
             )}
           >
             {config.icon}
-            {config.label}
+            {t(`axes.${decision.axis}`)}
           </Badge>
         </div>
 
@@ -135,7 +133,7 @@ export function DecisionCard({
                     <p className="text-sm text-muted-foreground">
                       {option.shortTermEffect}
                     </p>
-                    <p className="text-xs text-amber-400/70 flex items-center gap-1 mt-2">
+                    <p className="text-xs text-amber-600 dark:text-amber-400/70 flex items-center gap-1 mt-2">
                       <AlertTriangle className="w-3 h-3" />
                       {option.longTermHint}
                     </p>
@@ -156,14 +154,14 @@ export function DecisionCard({
                     className="flex-1"
                     data-testid="button-confirm-decision"
                   >
-                    Confirm This Decision
+                    {t("game.confirmDecision")}
                   </Button>
                   <Button
                     variant="outline"
                     onClick={handleCancel}
                     data-testid="button-cancel-decision"
                   >
-                    Cancel
+                    {t("game.cancel")}
                   </Button>
                 </div>
               )}
@@ -173,7 +171,7 @@ export function DecisionCard({
       </div>
 
       <p className="text-xs text-muted-foreground text-center italic">
-        Decisions are irreversible and shape your civilization's destiny
+        {t("game.decisionIrreversible")}
       </p>
     </Card>
   );

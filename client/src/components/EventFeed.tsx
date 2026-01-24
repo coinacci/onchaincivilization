@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { GameEvent } from "@shared/schema";
@@ -10,17 +11,19 @@ interface EventFeedProps {
 }
 
 export function EventFeed({ events }: EventFeedProps) {
+  const { t } = useTranslation();
+
   if (events.length === 0) {
     return (
       <Card className="p-5" data-testid="card-events">
         <div className="flex items-center gap-2 mb-4">
           <Bell className="w-5 h-5 text-primary" />
-          <h3 className="font-semibold">Recent Events</h3>
+          <h3 className="font-semibold">{t("game.recentEvents")}</h3>
         </div>
         <div className="text-center py-8 text-muted-foreground">
           <Bell className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p>No recent events</p>
-          <p className="text-sm">Events affecting your civilization will appear here</p>
+          <p>{t("game.noEvents")}</p>
+          <p className="text-sm">{t("game.eventsAppear")}</p>
         </div>
       </Card>
     );
@@ -30,7 +33,7 @@ export function EventFeed({ events }: EventFeedProps) {
     <Card className="p-5" data-testid="card-events">
       <div className="flex items-center gap-2 mb-4">
         <Bell className="w-5 h-5 text-primary" />
-        <h3 className="font-semibold">Recent Events</h3>
+        <h3 className="font-semibold">{t("game.recentEvents")}</h3>
       </div>
 
       <div className="space-y-3">
@@ -50,7 +53,7 @@ export function EventFeed({ events }: EventFeedProps) {
                 className={cn(
                   "p-1.5 rounded-md shrink-0",
                   event.type === "global"
-                    ? "bg-amber-500/20 text-amber-400"
+                    ? "bg-amber-500/20 text-amber-600 dark:text-amber-400"
                     : "bg-primary/20 text-primary"
                 )}
               >
@@ -69,11 +72,11 @@ export function EventFeed({ events }: EventFeedProps) {
                     className={cn(
                       "shrink-0 text-xs",
                       event.type === "global"
-                        ? "text-amber-400 border-amber-500/30"
+                        ? "text-amber-600 dark:text-amber-400 border-amber-500/30"
                         : "text-muted-foreground"
                     )}
                   >
-                    {event.type === "global" ? "Global" : "Personal"}
+                    {event.type === "global" ? t("game.global") : t("game.personal")}
                   </Badge>
                 </div>
                 <p className="text-sm text-muted-foreground line-clamp-2">
@@ -94,7 +97,7 @@ export function EventFeed({ events }: EventFeedProps) {
                       key={stat}
                       className={cn(
                         "text-xs font-mono",
-                        (change as number) > 0 ? "text-emerald-400" : "text-red-400"
+                        (change as number) > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"
                       )}
                     >
                       {stat}: {(change as number) > 0 ? "+" : ""}

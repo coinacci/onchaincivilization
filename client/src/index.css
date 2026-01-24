@@ -2,63 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE - Epic Civilization Dark Theme (same as dark for consistency) */
+/* LIGHT MODE - Warm Parchment Theme */
 :root {
-  --button-outline: rgba(255,255,255, .10);
-  --badge-outline: rgba(255,255,255, .05);
+  --button-outline: rgba(0,0,0, .10);
+  --badge-outline: rgba(0,0,0, .05);
 
   /* Automatic computation of border around primary / danger buttons */
-  --opaque-button-border-intensity: 9; /* In terms of percentages */
+  --opaque-button-border-intensity: -8; /* In terms of percentages */
 
   /* Backgrounds applied on top of other backgrounds when hovered/active */
-  --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .09);
+  --elevate-1: rgba(0,0,0, .03);
+  --elevate-2: rgba(0,0,0, .08);
 
-  --background: 222 47% 8%;
-  --foreground: 45 20% 95%;
+  --background: 40 30% 96%;
+  --foreground: 222 47% 15%;
 
-  --border: 222 20% 18%;
+  --border: 40 15% 85%;
 
-  --card: 222 40% 11%;
-  --card-foreground: 45 20% 95%;
-  --card-border: 222 20% 16%;
+  --card: 40 40% 99%;
+  --card-foreground: 222 47% 15%;
+  --card-border: 40 15% 88%;
 
-  --sidebar: 222 50% 6%;
-  --sidebar-foreground: 45 15% 85%;
-  --sidebar-border: 222 20% 15%;
-  --sidebar-primary: 42 90% 55%;
-  --sidebar-primary-foreground: 222 50% 8%;
-  --sidebar-accent: 222 35% 18%;
-  --sidebar-accent-foreground: 45 20% 90%;
-  --sidebar-ring: 42 80% 50%;
+  --sidebar: 40 25% 94%;
+  --sidebar-foreground: 222 30% 25%;
+  --sidebar-border: 40 15% 85%;
+  --sidebar-primary: 42 85% 45%;
+  --sidebar-primary-foreground: 40 40% 99%;
+  --sidebar-accent: 40 20% 90%;
+  --sidebar-accent-foreground: 222 30% 20%;
+  --sidebar-ring: 42 80% 45%;
 
-  --popover: 222 42% 10%;
-  --popover-foreground: 45 20% 95%;
-  --popover-border: 222 20% 18%;
+  --popover: 40 40% 99%;
+  --popover-foreground: 222 47% 15%;
+  --popover-border: 40 15% 85%;
 
-  --primary: 42 90% 55%;
-  --primary-foreground: 222 50% 8%;
+  --primary: 42 85% 45%;
+  --primary-foreground: 40 40% 99%;
 
-  --secondary: 222 30% 18%;
-  --secondary-foreground: 45 15% 90%;
+  --secondary: 40 15% 90%;
+  --secondary-foreground: 222 30% 25%;
 
-  --muted: 222 25% 15%;
-  --muted-foreground: 45 10% 60%;
+  --muted: 40 15% 92%;
+  --muted-foreground: 222 15% 45%;
 
-  --accent: 222 35% 20%;
-  --accent-foreground: 45 20% 95%;
+  --accent: 40 20% 88%;
+  --accent-foreground: 222 30% 15%;
 
   --destructive: 0 70% 50%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 222 20% 22%;
-  --ring: 42 80% 50%;
+  --input: 40 15% 80%;
+  --ring: 42 80% 45%;
   
-  --chart-1: 42 90% 55%;
-  --chart-2: 180 60% 45%;
-  --chart-3: 280 60% 55%;
-  --chart-4: 120 50% 45%;
-  --chart-5: 0 70% 55%;
+  --chart-1: 42 85% 45%;
+  --chart-2: 180 60% 40%;
+  --chart-3: 280 60% 50%;
+  --chart-4: 120 50% 40%;
+  --chart-5: 0 70% 50%;
 
   --font-sans: 'Inter', 'Plus Jakarta Sans', sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;

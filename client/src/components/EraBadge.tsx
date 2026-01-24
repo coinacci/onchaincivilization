@@ -1,5 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
-import { eraNames, type EraType } from "@shared/schema";
+import type { EraType } from "@shared/schema";
 import { Crown, Building2, Castle, Globe2, Factory, Cpu } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,15 +19,17 @@ const eraIcons: Record<EraType, React.ReactNode> = {
 };
 
 const eraColors: Record<EraType, string> = {
-  nomadic: "bg-amber-900/50 text-amber-200 border-amber-700/50",
-  city_state: "bg-emerald-900/50 text-emerald-200 border-emerald-700/50",
-  kingdom: "bg-blue-900/50 text-blue-200 border-blue-700/50",
-  empire: "bg-purple-900/50 text-purple-200 border-purple-700/50",
-  industrial: "bg-slate-800/50 text-slate-200 border-slate-600/50",
-  digital_nation: "bg-cyan-900/50 text-cyan-200 border-cyan-700/50",
+  nomadic: "bg-amber-900/50 text-amber-700 dark:text-amber-200 border-amber-700/50",
+  city_state: "bg-emerald-900/50 text-emerald-700 dark:text-emerald-200 border-emerald-700/50",
+  kingdom: "bg-blue-900/50 text-blue-700 dark:text-blue-200 border-blue-700/50",
+  empire: "bg-purple-900/50 text-purple-700 dark:text-purple-200 border-purple-700/50",
+  industrial: "bg-slate-800/50 text-slate-700 dark:text-slate-200 border-slate-600/50",
+  digital_nation: "bg-cyan-900/50 text-cyan-700 dark:text-cyan-200 border-cyan-700/50",
 };
 
 export function EraBadge({ era, size = "md" }: EraBadgeProps) {
+  const { t } = useTranslation();
+  
   const sizeClasses = {
     sm: "text-xs px-2 py-0.5",
     md: "text-sm px-3 py-1",
@@ -46,7 +49,7 @@ export function EraBadge({ era, size = "md" }: EraBadgeProps) {
       <span className="absolute inset-0 era-shimmer" />
       <span className="relative z-10 flex items-center gap-1.5">
         {eraIcons[era]}
-        {eraNames[era]}
+        {t(`eras.${era}`)}
       </span>
     </Badge>
   );
