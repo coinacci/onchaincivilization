@@ -6,9 +6,16 @@ import { z } from "zod";
 import path from "path";
 import fs from "fs";
 
-// Helper to get session ID from request
-function getSessionId(req: Request): string {
-  // Use session ID from cookie (set by middleware in index.ts)
+// Helper to get user ID from request
+// Priority: 1. Farcaster FID header, 2. Session cookie
+function getUserId(req: Request): string {
+  // Check for Farcaster FID first (more reliable in Mini App context)
+  const farcasterFid = req.headers["x-farcaster-fid"];
+  if (farcasterFid && typeof farcasterFid === "string") {
+    return `farcaster:${farcasterFid}`;
+  }
+  
+  // Fallback to session cookie for browser access
   return req.cookies?.sessionId || "anonymous";
 }
 
@@ -56,8 +63,8 @@ export async function registerRoutes(
   // Get game state
   app.get("/api/game", async (req: Request, res: Response) => {
     try {
-      const sessionId = getSessionId(req);
-      const gameState = await storage.getGameState(sessionId);
+      const userId = getUserId(req);
+      const gameState = await storage.getGameState(userId);
       res.json(gameState);
     } catch (error) {
       console.error("Error getting game state:", error);
@@ -68,10 +75,10 @@ export async function registerRoutes(
   // Create civilization
   app.post("/api/civilization", async (req: Request, res: Response) => {
     try {
-      const sessionId = getSessionId(req);
+      const userId = getUserId(req);
       
       // Check if already has civilization
-      const existing = await storage.getCivilization(sessionId);
+      const existing = await storage.getCivilization(userId);
       if (existing) {
         res.status(400).json({ error: "Civilization already exists" });
         return;
@@ -84,7 +91,7 @@ export async function registerRoutes(
         return;
       }
 
-      const civilization = await storage.createCivilization(sessionId, parsed.data);
+      const civilization = await storage.createCivilization(userId, parsed.data);
       res.json(civilization);
     } catch (error) {
       console.error("Error creating civilization:", error);
@@ -95,7 +102,7 @@ export async function registerRoutes(
   // Make a decision
   app.post("/api/decision", async (req: Request, res: Response) => {
     try {
-      const sessionId = getSessionId(req);
+      const userId = getUserId(req);
       
       // Validate input
       const schema = z.object({ optionId: z.string() });
@@ -106,20 +113,20 @@ export async function registerRoutes(
       }
 
       // Check if can make decision
-      const gameState = await storage.getGameState(sessionId);
+      const gameState = await storage.getGameState(userId);
       if (!gameState.canMakeDecision) {
         res.status(400).json({ error: "Cannot make decision yet" });
         return;
       }
 
-      const success = await storage.makeDecision(sessionId, parsed.data.optionId);
+      const success = await storage.makeDecision(userId, parsed.data.optionId);
       if (!success) {
         res.status(400).json({ error: "Failed to make decision" });
         return;
       }
 
       // Return updated game state
-      const updatedState = await storage.getGameState(sessionId);
+      const updatedState = await storage.getGameState(userId);
       res.json(updatedState);
     } catch (error) {
       console.error("Error making decision:", error);
@@ -141,8 +148,8 @@ export async function registerRoutes(
   // Reset game (delete civilization and decisions)
   app.delete("/api/game", async (req: Request, res: Response) => {
     try {
-      const sessionId = getSessionId(req);
-      await storage.resetGame(sessionId);
+      const userId = getUserId(req);
+      await storage.resetGame(userId);
       res.json({ success: true });
     } catch (error) {
       console.error("Error resetting game:", error);

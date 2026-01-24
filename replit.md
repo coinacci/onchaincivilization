@@ -65,9 +65,16 @@ A Farcaster-native strategy game where you guide your civilization through the a
 - **Setup Required**: Generate account association signature at https://farcaster.xyz/~/developers
 
 ### Navigation Flow (Jan 2026)
-- Auto-redirect from "/" to "/play" when user has existing civilization
+- Landing page shows "Continue Legacy" / "Start New Legacy" options
 - After civilization creation, UI immediately transitions to game dashboard
 - No page refresh needed - React Query handles state updates
+
+### Farcaster Session Persistence (Jan 2026)
+- Uses Farcaster FID (user ID) for session persistence in Mini App context
+- FID is cached on app startup from `sdk.context.user.fid`
+- Sent to server via `X-Farcaster-FID` header on all API requests
+- Server uses FID as user identifier, falls back to cookie for browser access
+- Key files: `client/src/lib/farcaster.ts`, `client/src/lib/queryClient.ts`
 
 ## Project Structure
 

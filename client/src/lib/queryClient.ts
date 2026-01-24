@@ -1,10 +1,35 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { getCachedFid } from "./farcaster";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
     throw new Error(`${res.status}: ${text}`);
   }
+}
+
+const STORAGE_KEY = "farcaster_fid";
+
+function getHeaders(includeContentType: boolean = false): HeadersInit {
+  const headers: Record<string, string> = {};
+  
+  if (includeContentType) {
+    headers["Content-Type"] = "application/json";
+  }
+  
+  let fid = getCachedFid();
+  if (!fid) {
+    try {
+      fid = localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+    }
+  }
+  
+  if (fid) {
+    headers["X-Farcaster-FID"] = fid;
+  }
+  
+  return headers;
 }
 
 export async function apiRequest(
@@ -14,7 +39,7 @@ export async function apiRequest(
 ): Promise<Response> {
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers: getHeaders(!!data),
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -31,6 +56,7 @@ export const getQueryFn: <T>(options: {
   async ({ queryKey }) => {
     const res = await fetch(queryKey.join("/") as string, {
       credentials: "include",
+      headers: getHeaders(),
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {
