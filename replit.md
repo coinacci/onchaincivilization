@@ -125,11 +125,25 @@ A Farcaster-native strategy game where you guide your civilization through the a
 - JetBrains Mono for monospace
 - Gradient gold text for emphasis
 
+## Database (Jan 2026)
+
+The game now uses **PostgreSQL** for persistent storage instead of in-memory storage:
+
+- **civilizations** table: Stores all civilization data including stats, era, traits, flags, decision history, current decision, and events
+- **world_state** table: Global game state shared across all civilizations
+
+Key tables:
+- `civilizations`: id, session_id, name, motto, stats (JSONB), era, traits, flags, decision_history, current_decision, events, last_decision_time, created_at
+- `world_state`: global_trust, global_conflict, global_innovation, global_centralization, current_era, active_global_events, total_civilizations, last_update
+
+Database operations use Drizzle ORM. Schema changes: `npm run db:push`
+
 ## Development
 
 The app uses:
 - React + TypeScript frontend with Vite
 - Express.js backend
+- PostgreSQL database with Drizzle ORM
 - TanStack Query for data fetching
 - Shadcn/ui components
 - Tailwind CSS for styling

@@ -13,7 +13,11 @@ import {
   decisionAxes,
   traitTypes,
   flagTypes,
+  civilizations,
+  worldState as worldStateTable,
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 // Decision generation helpers
@@ -25,8 +29,7 @@ function generateOptionId(): string {
   return `option-${randomUUID().slice(0, 8)}`;
 }
 
-// Decision templates now use translation keys (e.g., "decisions.knowledge.scholarsDilemma")
-// The client will translate these keys based on the user's selected language
+// Decision templates now use translation keys
 const decisionTemplates: Record<DecisionAxis, Array<Omit<Decision, "id" | "timestamp">>> = {
   knowledge: [
     {
@@ -293,233 +296,246 @@ const globalEventTemplates: Array<Omit<GameEvent, "id" | "timestamp">> = [
 ];
 
 export interface IStorage {
-  // Civilization
   getCivilization(sessionId: string): Promise<Civilization | undefined>;
   createCivilization(sessionId: string, data: InsertCivilization): Promise<Civilization>;
   updateCivilization(sessionId: string, civ: Partial<Civilization>): Promise<Civilization | undefined>;
-  
-  // Game state
   getGameState(sessionId: string): Promise<GameState>;
   resetGame(sessionId: string): Promise<void>;
-  
-  // Decisions
   getCurrentDecision(sessionId: string): Promise<Decision | null>;
   makeDecision(sessionId: string, optionId: string): Promise<boolean>;
-  
-  // World state
   getWorldState(): Promise<WorldState>;
 }
 
-export class MemStorage implements IStorage {
-  private civilizations: Map<string, Civilization>;
-  private decisions: Map<string, Decision>;
-  private events: Map<string, GameEvent[]>;
-  private worldState: WorldState;
+// Decision windows are 6 hours each
+const DECISION_INTERVAL = 6 * 60 * 60 * 1000; // 6 hours in ms
 
-  constructor() {
-    this.civilizations = new Map();
-    this.decisions = new Map();
-    this.events = new Map();
-    this.worldState = {
-      globalTrust: 50,
-      globalConflict: 30,
-      globalInnovation: 40,
-      globalCentralization: 45,
-      currentEra: "nomadic",
-      activeGlobalEvents: [],
-      totalCivilizations: 0,
-      lastUpdate: Date.now(),
-    };
-  }
+function getCurrentDecisionWindow(): number {
+  return Math.floor(Date.now() / DECISION_INTERVAL);
+}
 
-  private generateDecision(civ: Civilization): Decision {
-    // Pick a random axis
-    const axis = decisionAxes[Math.floor(Math.random() * decisionAxes.length)];
-    const templates = decisionTemplates[axis];
-    const template = templates[Math.floor(Math.random() * templates.length)];
+function getNextDecisionWindowStart(): number {
+  return (getCurrentDecisionWindow() + 1) * DECISION_INTERVAL;
+}
 
-    const decision: Decision = {
-      ...template,
-      id: generateDecisionId(),
-      timestamp: Date.now(),
-      options: template.options.map((opt) => ({
-        ...opt,
-        id: generateOptionId(),
-      })),
-    };
+function generateDecision(civ: Civilization): Decision {
+  const axis = decisionAxes[Math.floor(Math.random() * decisionAxes.length)];
+  const templates = decisionTemplates[axis];
+  const template = templates[Math.floor(Math.random() * templates.length)];
 
-    return decision;
-  }
+  return {
+    ...template,
+    id: generateDecisionId(),
+    timestamp: Date.now(),
+    options: template.options.map((opt) => ({
+      ...opt,
+      id: generateOptionId(),
+    })),
+  };
+}
 
-  private generateEvent(civ: Civilization): GameEvent | null {
-    // 30% chance of generating an event
-    if (Math.random() > 0.3) return null;
+function generateEvent(): GameEvent | null {
+  if (Math.random() > 0.3) return null;
+  const template = personalEventTemplates[Math.floor(Math.random() * personalEventTemplates.length)];
+  return {
+    ...template,
+    id: `event-${randomUUID().slice(0, 8)}`,
+    timestamp: Date.now(),
+  };
+}
 
-    const template = personalEventTemplates[Math.floor(Math.random() * personalEventTemplates.length)];
-    return {
-      ...template,
-      id: `event-${randomUUID().slice(0, 8)}`,
-      timestamp: Date.now(),
-    };
-  }
-
-  private updateWorldState() {
-    this.worldState.totalCivilizations = this.civilizations.size;
-    this.worldState.lastUpdate = Date.now();
-
-    // Calculate global trends based on all civilizations
-    let totalKnowledge = 0;
-    let totalStability = 0;
-    let totalProsperity = 0;
-    let totalInfluence = 0;
-    let count = 0;
-
-    const civs = Array.from(this.civilizations.values());
-    for (const civ of civs) {
-      totalKnowledge += civ.stats.knowledge;
-      totalStability += civ.stats.stability;
-      totalProsperity += civ.stats.prosperity;
-      totalInfluence += civ.stats.influence;
-      count++;
+export class DatabaseStorage implements IStorage {
+  private async ensureWorldState(): Promise<void> {
+    const [existing] = await db.select().from(worldStateTable).where(eq(worldStateTable.id, 1));
+    if (!existing) {
+      await db.insert(worldStateTable).values({
+        id: 1,
+        globalTrust: 50,
+        globalConflict: 30,
+        globalInnovation: 40,
+        globalCentralization: 45,
+        currentEra: "nomadic",
+        activeGlobalEvents: [],
+        totalCivilizations: 0,
+        lastUpdate: Date.now(),
+      });
     }
+  }
+
+  private async updateWorldState(): Promise<void> {
+    const allCivs = await db.select().from(civilizations);
+    const count = allCivs.length;
+
+    let globalInnovation = 40;
+    let globalTrust = 50;
+    let globalConflict = 30;
+    let currentEra: EraType = "nomadic";
 
     if (count > 0) {
-      this.worldState.globalInnovation = Math.round(totalKnowledge / count);
-      this.worldState.globalTrust = Math.round((totalStability + totalProsperity) / (2 * count));
-      this.worldState.globalConflict = Math.max(0, 100 - Math.round((totalStability + totalInfluence) / (2 * count)));
-      this.worldState.globalCentralization = 50; // Could be more complex
+      let totalKnowledge = 0;
+      let totalStability = 0;
+      let totalProsperity = 0;
+      let totalInfluence = 0;
+
+      for (const civ of allCivs) {
+        totalKnowledge += civ.stats.knowledge;
+        totalStability += civ.stats.stability;
+        totalProsperity += civ.stats.prosperity;
+        totalInfluence += civ.stats.influence;
+      }
+
+      globalInnovation = Math.round(totalKnowledge / count);
+      globalTrust = Math.round((totalStability + totalProsperity) / (2 * count));
+      globalConflict = Math.max(0, 100 - Math.round((totalStability + totalInfluence) / (2 * count)));
+
+      if (globalInnovation >= 80) currentEra = "digital_nation";
+      else if (globalInnovation >= 70) currentEra = "industrial";
+      else if (globalInnovation >= 60) currentEra = "empire";
+      else if (globalInnovation >= 45) currentEra = "kingdom";
+      else if (globalInnovation >= 30) currentEra = "city_state";
     }
 
-    // Check for global events
-    if (this.worldState.globalInnovation > 70 && this.worldState.activeGlobalEvents.length === 0) {
-      const event = {
+    // Get current world state to check for global events
+    const [currentState] = await db.select().from(worldStateTable).where(eq(worldStateTable.id, 1));
+    let activeGlobalEvents = (currentState?.activeGlobalEvents || []) as GameEvent[];
+
+    // Check for global events based on innovation level (same logic as MemStorage)
+    if (globalInnovation > 70 && activeGlobalEvents.length === 0) {
+      const event: GameEvent = {
         ...globalEventTemplates[0],
         id: `global-${randomUUID().slice(0, 8)}`,
         timestamp: Date.now(),
       };
-      this.worldState.activeGlobalEvents.push(event);
+      activeGlobalEvents = [event];
     }
 
-    // Update global era based on average innovation
-    if (this.worldState.globalInnovation > 80) {
-      this.worldState.currentEra = "digital_nation";
-    } else if (this.worldState.globalInnovation > 70) {
-      this.worldState.currentEra = "industrial";
-    } else if (this.worldState.globalInnovation > 60) {
-      this.worldState.currentEra = "empire";
-    } else if (this.worldState.globalInnovation > 45) {
-      this.worldState.currentEra = "kingdom";
-    } else if (this.worldState.globalInnovation > 30) {
-      this.worldState.currentEra = "city_state";
-    } else {
-      this.worldState.currentEra = "nomadic";
-    }
+    await db.update(worldStateTable).set({
+      globalInnovation,
+      globalTrust,
+      globalConflict,
+      globalCentralization: 50,
+      currentEra,
+      activeGlobalEvents,
+      totalCivilizations: count,
+      lastUpdate: Date.now(),
+    }).where(eq(worldStateTable.id, 1));
   }
 
   async getCivilization(sessionId: string): Promise<Civilization | undefined> {
-    return this.civilizations.get(sessionId);
+    const [row] = await db.select().from(civilizations).where(eq(civilizations.sessionId, sessionId));
+    if (!row) return undefined;
+
+    return {
+      id: row.id,
+      name: row.name,
+      motto: row.motto || undefined,
+      stats: row.stats,
+      era: row.era as EraType,
+      traits: row.traits as TraitType[],
+      flags: row.flags as FlagType[],
+      decisionHistory: row.decisionHistory as DecisionRecord[],
+      lastDecisionTime: row.lastDecisionTime || null,
+      createdAt: row.createdAt,
+    };
   }
 
   async createCivilization(sessionId: string, data: InsertCivilization): Promise<Civilization> {
-    const civ: Civilization = {
-      id: randomUUID(),
+    await this.ensureWorldState();
+
+    const id = randomUUID();
+    const now = Date.now();
+    const stats = { stability: 50, influence: 50, knowledge: 20, prosperity: 50 };
+    const decision = generateDecision({ id, name: data.name, stats, era: "nomadic", traits: [], flags: [], decisionHistory: [], lastDecisionTime: null, createdAt: now });
+
+    await db.insert(civilizations).values({
+      id,
+      sessionId,
+      name: data.name,
+      motto: data.motto || null,
+      stats,
+      era: "nomadic",
+      traits: [],
+      flags: [],
+      decisionHistory: [],
+      currentDecision: decision,
+      events: [],
+      lastDecisionTime: null,
+      createdAt: now,
+    });
+
+    await this.updateWorldState();
+
+    return {
+      id,
       name: data.name,
       motto: data.motto,
-      stats: {
-        stability: 50,
-        influence: 50,
-        knowledge: 20,
-        prosperity: 50,
-      },
+      stats,
       era: "nomadic",
       traits: [],
       flags: [],
       decisionHistory: [],
       lastDecisionTime: null,
-      createdAt: Date.now(),
+      createdAt: now,
     };
-
-    this.civilizations.set(sessionId, civ);
-    this.events.set(sessionId, []);
-    
-    // Generate first decision
-    const decision = this.generateDecision(civ);
-    this.decisions.set(sessionId, decision);
-
-    this.updateWorldState();
-
-    return civ;
   }
 
   async updateCivilization(sessionId: string, updates: Partial<Civilization>): Promise<Civilization | undefined> {
-    const civ = this.civilizations.get(sessionId);
+    const civ = await this.getCivilization(sessionId);
     if (!civ) return undefined;
 
     const updated = { ...civ, ...updates };
-    this.civilizations.set(sessionId, updated);
-    this.updateWorldState();
+    await db.update(civilizations).set({
+      name: updated.name,
+      motto: updated.motto || null,
+      stats: updated.stats,
+      era: updated.era,
+      traits: updated.traits,
+      flags: updated.flags,
+      decisionHistory: updated.decisionHistory,
+      lastDecisionTime: updated.lastDecisionTime,
+    }).where(eq(civilizations.sessionId, sessionId));
+
+    await this.updateWorldState();
     return updated;
   }
 
   async getCurrentDecision(sessionId: string): Promise<Decision | null> {
-    return this.decisions.get(sessionId) || null;
+    const [row] = await db.select().from(civilizations).where(eq(civilizations.sessionId, sessionId));
+    if (!row || !row.currentDecision) return null;
+    return row.currentDecision as Decision;
   }
 
   async makeDecision(sessionId: string, optionId: string): Promise<boolean> {
-    const civ = this.civilizations.get(sessionId);
-    const decision = this.decisions.get(sessionId);
+    const [row] = await db.select().from(civilizations).where(eq(civilizations.sessionId, sessionId));
+    if (!row || !row.currentDecision) return false;
 
-    if (!civ || !decision) return false;
-
+    const decision = row.currentDecision as Decision;
     const option = decision.options.find((o) => o.id === optionId);
     if (!option) return false;
 
-    // Apply stat changes
-    const newStats = { ...civ.stats };
-    if (option.statChanges.stability) {
-      newStats.stability = Math.max(0, Math.min(100, newStats.stability + option.statChanges.stability));
-    }
-    if (option.statChanges.influence) {
-      newStats.influence = Math.max(0, Math.min(100, newStats.influence + option.statChanges.influence));
-    }
-    if (option.statChanges.knowledge) {
-      newStats.knowledge = Math.max(0, Math.min(100, newStats.knowledge + option.statChanges.knowledge));
-    }
-    if (option.statChanges.prosperity) {
-      newStats.prosperity = Math.max(0, Math.min(100, newStats.prosperity + option.statChanges.prosperity));
+    const stats = row.stats;
+    const newStats = { ...stats };
+    if (option.statChanges.stability) newStats.stability = Math.max(0, Math.min(100, newStats.stability + option.statChanges.stability));
+    if (option.statChanges.influence) newStats.influence = Math.max(0, Math.min(100, newStats.influence + option.statChanges.influence));
+    if (option.statChanges.knowledge) newStats.knowledge = Math.max(0, Math.min(100, newStats.knowledge + option.statChanges.knowledge));
+    if (option.statChanges.prosperity) newStats.prosperity = Math.max(0, Math.min(100, newStats.prosperity + option.statChanges.prosperity));
+
+    const newTraits = [...(row.traits as string[])];
+    if (option.traitInfluence && !newTraits.includes(option.traitInfluence) && newTraits.length < 3) {
+      newTraits.push(option.traitInfluence);
     }
 
-    // Apply trait influence
-    const newTraits = [...civ.traits];
-    if (option.traitInfluence && !newTraits.includes(option.traitInfluence)) {
-      if (newTraits.length < 3) {
-        newTraits.push(option.traitInfluence);
-      }
+    const newFlags = [...(row.flags as string[])];
+    if (option.flagInfluence && !newFlags.includes(option.flagInfluence) && newFlags.length < 3) {
+      newFlags.push(option.flagInfluence);
     }
 
-    // Apply flag influence
-    const newFlags = [...civ.flags];
-    if (option.flagInfluence && !newFlags.includes(option.flagInfluence)) {
-      if (newFlags.length < 3) {
-        newFlags.push(option.flagInfluence);
-      }
-    }
+    let newEra: EraType = row.era as EraType;
+    if (newStats.knowledge >= 80) newEra = "digital_nation";
+    else if (newStats.knowledge >= 70) newEra = "industrial";
+    else if (newStats.knowledge >= 60) newEra = "empire";
+    else if (newStats.knowledge >= 45) newEra = "kingdom";
+    else if (newStats.knowledge >= 30) newEra = "city_state";
 
-    // Determine era based on knowledge level
-    let newEra: EraType = civ.era;
-    if (newStats.knowledge >= 80) {
-      newEra = "digital_nation";
-    } else if (newStats.knowledge >= 70) {
-      newEra = "industrial";
-    } else if (newStats.knowledge >= 60) {
-      newEra = "empire";
-    } else if (newStats.knowledge >= 45) {
-      newEra = "kingdom";
-    } else if (newStats.knowledge >= 30) {
-      newEra = "city_state";
-    }
-
-    // Record the decision
     const record: DecisionRecord = {
       decisionId: decision.id,
       optionId: option.id,
@@ -529,113 +545,106 @@ export class MemStorage implements IStorage {
       timestamp: Date.now(),
     };
 
-    // Update civilization
-    const updatedCiv: Civilization = {
-      ...civ,
+    const decisionHistory = [...(row.decisionHistory as DecisionRecord[]), record];
+    const event = generateEvent();
+    const events = [...(row.events as GameEvent[])];
+    if (event) events.push(event);
+
+    const civ: Civilization = {
+      id: row.id,
+      name: row.name,
       stats: newStats,
-      traits: newTraits,
-      flags: newFlags,
       era: newEra,
-      decisionHistory: [...civ.decisionHistory, record],
+      traits: newTraits as TraitType[],
+      flags: newFlags as FlagType[],
+      decisionHistory,
       lastDecisionTime: Date.now(),
+      createdAt: row.createdAt,
     };
 
-    this.civilizations.set(sessionId, updatedCiv);
+    const newDecision = generateDecision(civ);
 
-    // Generate possible event
-    const event = this.generateEvent(updatedCiv);
-    if (event) {
-      const events = this.events.get(sessionId) || [];
-      events.push(event);
-      this.events.set(sessionId, events.slice(-10)); // Keep last 10
-    }
+    await db.update(civilizations).set({
+      stats: newStats,
+      era: newEra,
+      traits: newTraits,
+      flags: newFlags,
+      decisionHistory,
+      currentDecision: newDecision,
+      events: events.slice(-10),
+      lastDecisionTime: Date.now(),
+    }).where(eq(civilizations.sessionId, sessionId));
 
-    // Generate new decision
-    const newDecision = this.generateDecision(updatedCiv);
-    this.decisions.set(sessionId, newDecision);
-
-    this.updateWorldState();
-
+    await this.updateWorldState();
     return true;
   }
 
   async getWorldState(): Promise<WorldState> {
-    return this.worldState;
+    await this.ensureWorldState();
+    const [row] = await db.select().from(worldStateTable).where(eq(worldStateTable.id, 1));
+    return {
+      globalTrust: row!.globalTrust,
+      globalConflict: row!.globalConflict,
+      globalInnovation: row!.globalInnovation,
+      globalCentralization: row!.globalCentralization,
+      currentEra: row!.currentEra as EraType,
+      activeGlobalEvents: row!.activeGlobalEvents as GameEvent[],
+      totalCivilizations: row!.totalCivilizations,
+      lastUpdate: row!.lastUpdate,
+    };
   }
 
   async resetGame(sessionId: string): Promise<void> {
-    this.civilizations.delete(sessionId);
-    this.decisions.delete(sessionId);
-    this.events.delete(sessionId);
-    this.updateWorldState();
-  }
-
-  // Decision windows are 6 hours each, starting from midnight UTC
-  // Window 0: 00:00-06:00, Window 1: 06:00-12:00, Window 2: 12:00-18:00, Window 3: 18:00-24:00
-  private DECISION_INTERVAL = 6 * 60 * 60 * 1000; // 6 hours in ms
-
-  private getCurrentDecisionWindow(): number {
-    const now = Date.now();
-    // Calculate window number since epoch (absolute window number)
-    return Math.floor(now / this.DECISION_INTERVAL);
-  }
-
-  private getNextDecisionWindowStart(): number {
-    const currentWindow = this.getCurrentDecisionWindow();
-    return (currentWindow + 1) * this.DECISION_INTERVAL;
+    await db.delete(civilizations).where(eq(civilizations.sessionId, sessionId));
+    await this.updateWorldState();
   }
 
   async getGameState(sessionId: string): Promise<GameState> {
-    const civ = this.civilizations.get(sessionId) || null;
-    let decision = civ ? this.decisions.get(sessionId) || null : null;
-    const events = this.events.get(sessionId) || [];
+    await this.ensureWorldState();
+    const civ = await this.getCivilization(sessionId);
+    const worldState = await this.getWorldState();
 
-    const currentWindow = this.getCurrentDecisionWindow();
-    
-    // Check if civilzation can make a decision in the current window
-    let canMakeDecision = false;
-    
-    if (civ) {
-      // Get the window number of the last decision (if any)
-      const lastDecisionWindow = civ.lastDecisionTime 
-        ? Math.floor(civ.lastDecisionTime / this.DECISION_INTERVAL)
-        : -1; // Never made a decision
-      
-      // Can make decision if:
-      // 1. Never made a decision before, OR
-      // 2. Last decision was in a previous window (not current window)
-      canMakeDecision = lastDecisionWindow < currentWindow;
-      
-      // If can make decision but no decision exists, generate one
-      if (canMakeDecision && !decision) {
-        decision = this.generateDecision(civ);
-        this.decisions.set(sessionId, decision);
-      }
-      
-      // If the stored decision is from a previous window, generate a new one
-      // This handles the case where user missed previous decisions
-      if (decision && decision.timestamp) {
-        const decisionWindow = Math.floor(decision.timestamp / this.DECISION_INTERVAL);
-        if (decisionWindow < currentWindow && canMakeDecision) {
-          // Generate new decision for current window - old one is lost
-          decision = this.generateDecision(civ);
-          this.decisions.set(sessionId, decision);
-        }
-      }
+    if (!civ) {
+      return {
+        civilization: null,
+        currentDecision: null,
+        recentEvents: [],
+        worldState,
+        canMakeDecision: false,
+        nextDecisionTime: null,
+      };
     }
 
-    // Next decision time is the start of the next window
-    const nextDecisionTime = this.getNextDecisionWindowStart();
+    const [row] = await db.select().from(civilizations).where(eq(civilizations.sessionId, sessionId));
+    let decision = row?.currentDecision as Decision | null;
+    const events = (row?.events || []) as GameEvent[];
+
+    const currentWindow = getCurrentDecisionWindow();
+    const lastDecisionWindow = civ.lastDecisionTime ? Math.floor(civ.lastDecisionTime / DECISION_INTERVAL) : -1;
+    let canMakeDecision = lastDecisionWindow < currentWindow;
+
+    if (canMakeDecision && !decision) {
+      decision = generateDecision(civ);
+      await db.update(civilizations).set({ currentDecision: decision }).where(eq(civilizations.sessionId, sessionId));
+    }
+
+    if (decision && canMakeDecision) {
+      const decisionWindow = Math.floor(decision.timestamp / DECISION_INTERVAL);
+      if (decisionWindow < currentWindow) {
+        decision = generateDecision(civ);
+        await db.update(civilizations).set({ currentDecision: decision }).where(eq(civilizations.sessionId, sessionId));
+      }
+    }
 
     return {
       civilization: civ,
       currentDecision: canMakeDecision ? decision : null,
       recentEvents: events,
-      worldState: this.worldState,
+      worldState,
       canMakeDecision,
-      nextDecisionTime,
+      nextDecisionTime: getNextDecisionWindowStart(),
     };
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

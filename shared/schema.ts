@@ -1,4 +1,83 @@
 import { z } from "zod";
+import { pgTable, text, integer, jsonb, bigint, varchar } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+
+// ============= DRIZZLE DATABASE TABLES =============
+
+// Civilizations table
+export const civilizations = pgTable("civilizations", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  sessionId: varchar("session_id", { length: 255 }).notNull().unique(),
+  name: varchar("name", { length: 50 }).notNull(),
+  motto: varchar("motto", { length: 100 }),
+  stats: jsonb("stats").notNull().$type<{
+    stability: number;
+    influence: number;
+    knowledge: number;
+    prosperity: number;
+  }>(),
+  era: varchar("era", { length: 20 }).notNull(),
+  traits: jsonb("traits").notNull().$type<string[]>(),
+  flags: jsonb("flags").notNull().$type<string[]>(),
+  decisionHistory: jsonb("decision_history").notNull().$type<{
+    decisionId: string;
+    optionId: string;
+    title: string;
+    optionText: string;
+    axis: string;
+    timestamp: number;
+  }[]>(),
+  currentDecision: jsonb("current_decision").$type<{
+    id: string;
+    title: string;
+    description: string;
+    axis: string;
+    options: {
+      id: string;
+      text: string;
+      shortTermEffect: string;
+      longTermHint: string;
+      statChanges: { stability?: number; influence?: number; knowledge?: number; prosperity?: number };
+      traitInfluence?: string;
+      flagInfluence?: string;
+    }[];
+    timestamp: number;
+  } | null>(),
+  events: jsonb("events").notNull().$type<{
+    id: string;
+    type: string;
+    title: string;
+    description: string;
+    effects: { stability?: number; influence?: number; knowledge?: number; prosperity?: number };
+    timestamp: number;
+    duration?: number;
+  }[]>(),
+  lastDecisionTime: bigint("last_decision_time", { mode: "number" }),
+  createdAt: bigint("created_at", { mode: "number" }).notNull(),
+});
+
+// World state table (single row)
+export const worldState = pgTable("world_state", {
+  id: integer("id").primaryKey().default(1),
+  globalTrust: integer("global_trust").notNull().default(50),
+  globalConflict: integer("global_conflict").notNull().default(30),
+  globalInnovation: integer("global_innovation").notNull().default(40),
+  globalCentralization: integer("global_centralization").notNull().default(45),
+  currentEra: varchar("current_era", { length: 20 }).notNull().default("nomadic"),
+  activeGlobalEvents: jsonb("active_global_events").notNull().$type<{
+    id: string;
+    type: string;
+    title: string;
+    description: string;
+    effects: { stability?: number; influence?: number; knowledge?: number; prosperity?: number };
+    timestamp: number;
+    duration?: number;
+  }[]>().default([]),
+  totalCivilizations: integer("total_civilizations").notNull().default(0),
+  lastUpdate: bigint("last_update", { mode: "number" }).notNull(),
+});
+
+// ============= ZOD SCHEMAS =============
 
 // Core Stats
 export const coreStats = z.object({
