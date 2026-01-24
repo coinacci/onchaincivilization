@@ -152,10 +152,13 @@ export default function Game() {
 
   const makeDecision = useMutation({
     mutationFn: async (optionId: string) => {
-      return apiRequest("POST", "/api/decision", { optionId });
+      const response = await apiRequest("POST", "/api/decision", { optionId });
+      return response.json() as Promise<GameState>;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/game"] });
+    onSuccess: (updatedGameState: GameState) => {
+      // Update local state immediately to clear decision card
+      setLocalGameState(updatedGameState);
+      queryClient.setQueryData(["/api/game"], updatedGameState);
       toast({
         title: t("errors.decisionMade"),
         description: t("errors.historyAltered"),
