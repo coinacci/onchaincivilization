@@ -1,6 +1,4 @@
-import { Switch, Route, useLocation } from "wouter";
-import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -9,7 +7,6 @@ import { AppHeader } from "@/components/AppHeader";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/Landing";
 import Game from "@/pages/Game";
-import type { GameState } from "@shared/schema";
 import { sdk } from "@farcaster/miniapp-sdk";
 import "./lib/i18n";
 
@@ -24,34 +21,16 @@ if (typeof window !== "undefined") {
   }
 }
 
-function AutoRedirect() {
-  const [location, setLocation] = useLocation();
-  
-  const { data: gameState } = useQuery<GameState>({
-    queryKey: ["/api/game"],
-    staleTime: 60000,
-  });
-
-  useEffect(() => {
-    // If user has a civilization and is on the landing page, redirect to game
-    if (gameState?.civilization && location === "/") {
-      setLocation("/play");
-    }
-  }, [gameState, location, setLocation]);
-
-  return null;
-}
+// AutoRedirect removed - users can now choose between 
+// "Continue Legacy" and "Start New Legacy" on the landing page
 
 function Router() {
   return (
-    <>
-      <AutoRedirect />
-      <Switch>
-        <Route path="/" component={Landing} />
-        <Route path="/play" component={Game} />
-        <Route component={NotFound} />
-      </Switch>
-    </>
+    <Switch>
+      <Route path="/" component={Landing} />
+      <Route path="/play" component={Game} />
+      <Route component={NotFound} />
+    </Switch>
   );
 }
 
