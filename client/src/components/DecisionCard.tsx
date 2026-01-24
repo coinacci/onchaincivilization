@@ -99,11 +99,11 @@ export function DecisionCard({
         </div>
 
         <h3 className="text-2xl font-serif font-bold text-gradient-gold">
-          {decision.title}
+          {t(decision.title)}
         </h3>
 
         <p className="text-muted-foreground leading-relaxed">
-          {decision.description}
+          {t(decision.description)}
         </p>
       </div>
 
@@ -129,13 +129,13 @@ export function DecisionCard({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1 flex-1">
-                    <p className="font-medium">{option.text}</p>
+                    <p className="font-medium">{t(option.text)}</p>
                     <p className="text-sm text-muted-foreground">
-                      {option.shortTermEffect}
+                      {t(option.shortTermEffect)}
                     </p>
                     <p className="text-xs text-amber-600 dark:text-amber-400/70 flex items-center gap-1 mt-2">
                       <AlertTriangle className="w-3 h-3" />
-                      {option.longTermHint}
+                      {t(option.longTermHint)}
                     </p>
                   </div>
                   <ChevronRight

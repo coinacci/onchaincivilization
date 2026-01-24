@@ -25,51 +25,52 @@ function generateOptionId(): string {
   return `option-${randomUUID().slice(0, 8)}`;
 }
 
-// Sample decisions for each axis
+// Decision templates now use translation keys (e.g., "decisions.knowledge.scholarsDilemma")
+// The client will translate these keys based on the user's selected language
 const decisionTemplates: Record<DecisionAxis, Array<Omit<Decision, "id" | "timestamp">>> = {
   knowledge: [
     {
-      title: "The Scholar's Dilemma",
-      description: "Your kingdom's brightest minds propose two paths of research. Resources are limited - which path will lead to enlightenment?",
+      title: "decisions.knowledge.scholarsDilemma.title",
+      description: "decisions.knowledge.scholarsDilemma.description",
       axis: "knowledge",
       options: [
         {
           id: "",
-          text: "Fund theoretical research into natural philosophy",
-          shortTermEffect: "+5 Knowledge, -3 Prosperity",
-          longTermHint: "May unlock future innovations... or lead nowhere",
+          text: "decisions.knowledge.scholarsDilemma.option1.text",
+          shortTermEffect: "decisions.knowledge.scholarsDilemma.option1.effect",
+          longTermHint: "decisions.knowledge.scholarsDilemma.option1.hint",
           statChanges: { knowledge: 5, prosperity: -3 },
           traitInfluence: "rational",
         },
         {
           id: "",
-          text: "Focus on practical applications for agriculture",
-          shortTermEffect: "+3 Prosperity, +2 Knowledge",
-          longTermHint: "Immediate gains, but at what cost to progress?",
+          text: "decisions.knowledge.scholarsDilemma.option2.text",
+          shortTermEffect: "decisions.knowledge.scholarsDilemma.option2.effect",
+          longTermHint: "decisions.knowledge.scholarsDilemma.option2.hint",
           statChanges: { prosperity: 3, knowledge: 2 },
           traitInfluence: "traditional",
         },
       ],
     },
     {
-      title: "Foreign Texts Discovered",
-      description: "Traders bring ancient manuscripts from distant lands. Their content challenges established beliefs.",
+      title: "decisions.knowledge.foreignTexts.title",
+      description: "decisions.knowledge.foreignTexts.description",
       axis: "knowledge",
       options: [
         {
           id: "",
-          text: "Embrace the new knowledge openly",
-          shortTermEffect: "+8 Knowledge, -5 Stability",
-          longTermHint: "Progress often comes with growing pains",
+          text: "decisions.knowledge.foreignTexts.option1.text",
+          shortTermEffect: "decisions.knowledge.foreignTexts.option1.effect",
+          longTermHint: "decisions.knowledge.foreignTexts.option1.hint",
           statChanges: { knowledge: 8, stability: -5 },
           traitInfluence: "innovative",
           flagInfluence: "fragile_unity",
         },
         {
           id: "",
-          text: "Study secretly while maintaining traditions publicly",
-          shortTermEffect: "+4 Knowledge, +2 Stability",
-          longTermHint: "Hidden knowledge breeds hidden powers",
+          text: "decisions.knowledge.foreignTexts.option2.text",
+          shortTermEffect: "decisions.knowledge.foreignTexts.option2.effect",
+          longTermHint: "decisions.knowledge.foreignTexts.option2.hint",
           statChanges: { knowledge: 4, stability: 2 },
           traitInfluence: "diplomatic",
           flagInfluence: "centralized_power",
@@ -79,24 +80,24 @@ const decisionTemplates: Record<DecisionAxis, Array<Omit<Decision, "id" | "times
   ],
   trade: [
     {
-      title: "The Merchant's Proposal",
-      description: "A wealthy merchant guild offers exclusive trade rights in exchange for political influence.",
+      title: "decisions.trade.merchantProposal.title",
+      description: "decisions.trade.merchantProposal.description",
       axis: "trade",
       options: [
         {
           id: "",
-          text: "Accept the deal for immediate wealth",
-          shortTermEffect: "+8 Prosperity, -4 Stability",
-          longTermHint: "Gold speaks, but who controls the voice?",
+          text: "decisions.trade.merchantProposal.option1.text",
+          shortTermEffect: "decisions.trade.merchantProposal.option1.effect",
+          longTermHint: "decisions.trade.merchantProposal.option1.hint",
           statChanges: { prosperity: 8, stability: -4 },
           traitInfluence: "mercantile",
           flagInfluence: "decentralized",
         },
         {
           id: "",
-          text: "Reject and maintain state control of trade",
-          shortTermEffect: "+4 Stability, -2 Prosperity",
-          longTermHint: "Control has its own currency",
+          text: "decisions.trade.merchantProposal.option2.text",
+          shortTermEffect: "decisions.trade.merchantProposal.option2.effect",
+          longTermHint: "decisions.trade.merchantProposal.option2.hint",
           statChanges: { stability: 4, prosperity: -2 },
           traitInfluence: "elitist",
           flagInfluence: "centralized_power",
@@ -104,24 +105,24 @@ const decisionTemplates: Record<DecisionAxis, Array<Omit<Decision, "id" | "times
       ],
     },
     {
-      title: "The Distant Markets",
-      description: "Explorers report rich trade opportunities across treacherous waters. The venture is risky but potentially lucrative.",
+      title: "decisions.trade.distantMarkets.title",
+      description: "decisions.trade.distantMarkets.description",
       axis: "trade",
       options: [
         {
           id: "",
-          text: "Fund the expedition with state resources",
-          shortTermEffect: "+2 Influence, Risk of -10 Prosperity or +15 Prosperity",
-          longTermHint: "Fortune favors the bold... sometimes",
+          text: "decisions.trade.distantMarkets.option1.text",
+          shortTermEffect: "decisions.trade.distantMarkets.option1.effect",
+          longTermHint: "decisions.trade.distantMarkets.option1.hint",
           statChanges: { influence: 2, prosperity: Math.random() > 0.5 ? 15 : -10 },
           traitInfluence: "innovative",
           flagInfluence: "expansionist",
         },
         {
           id: "",
-          text: "Let private merchants bear the risk",
-          shortTermEffect: "+3 Stability, potential +5 Prosperity later",
-          longTermHint: "Safe paths rarely lead to greatness",
+          text: "decisions.trade.distantMarkets.option2.text",
+          shortTermEffect: "decisions.trade.distantMarkets.option2.effect",
+          longTermHint: "decisions.trade.distantMarkets.option2.hint",
           statChanges: { stability: 3, prosperity: 2 },
           traitInfluence: "traditional",
           flagInfluence: "decentralized",
@@ -131,48 +132,48 @@ const decisionTemplates: Record<DecisionAxis, Array<Omit<Decision, "id" | "times
   ],
   power: [
     {
-      title: "The Border Dispute",
-      description: "A neighboring territory disputes your border claims. Their army is smaller, but allies are watching.",
+      title: "decisions.power.borderDispute.title",
+      description: "decisions.power.borderDispute.description",
       axis: "power",
       options: [
         {
           id: "",
-          text: "March with overwhelming force",
-          shortTermEffect: "+10 Influence, -8 Stability, -5 Prosperity",
-          longTermHint: "Victory writes history, but at what cost?",
+          text: "decisions.power.borderDispute.option1.text",
+          shortTermEffect: "decisions.power.borderDispute.option1.effect",
+          longTermHint: "decisions.power.borderDispute.option1.hint",
           statChanges: { influence: 10, stability: -8, prosperity: -5 },
           traitInfluence: "brutal",
           flagInfluence: "expansionist",
         },
         {
           id: "",
-          text: "Negotiate from a position of strength",
-          shortTermEffect: "+5 Influence, +3 Stability",
-          longTermHint: "Diplomacy is war by other means",
+          text: "decisions.power.borderDispute.option2.text",
+          shortTermEffect: "decisions.power.borderDispute.option2.effect",
+          longTermHint: "decisions.power.borderDispute.option2.hint",
           statChanges: { influence: 5, stability: 3 },
           traitInfluence: "diplomatic",
         },
       ],
     },
     {
-      title: "The General's Ambition",
-      description: "Your most successful general grows popular with the troops. His loyalty is... uncertain.",
+      title: "decisions.power.generalAmbition.title",
+      description: "decisions.power.generalAmbition.description",
       axis: "power",
       options: [
         {
           id: "",
-          text: "Promote him to a position of honor - and surveillance",
-          shortTermEffect: "+4 Influence, +2 Stability",
-          longTermHint: "Keep friends close, but rivals closer",
+          text: "decisions.power.generalAmbition.option1.text",
+          shortTermEffect: "decisions.power.generalAmbition.option1.effect",
+          longTermHint: "decisions.power.generalAmbition.option1.hint",
           statChanges: { influence: 4, stability: 2 },
           traitInfluence: "diplomatic",
           flagInfluence: "centralized_power",
         },
         {
           id: "",
-          text: "Strip him of command before he becomes a threat",
-          shortTermEffect: "-6 Influence, +5 Stability",
-          longTermHint: "Paranoia is just another word for foresight",
+          text: "decisions.power.generalAmbition.option2.text",
+          shortTermEffect: "decisions.power.generalAmbition.option2.effect",
+          longTermHint: "decisions.power.generalAmbition.option2.hint",
           statChanges: { influence: -6, stability: 5 },
           traitInfluence: "elitist",
           flagInfluence: "low_trust",
@@ -182,48 +183,48 @@ const decisionTemplates: Record<DecisionAxis, Array<Omit<Decision, "id" | "times
   ],
   culture: [
     {
-      title: "The Festival Question",
-      description: "The ancient harvest festival approaches. Some call for modernization, others for preservation of traditions.",
+      title: "decisions.culture.festivalQuestion.title",
+      description: "decisions.culture.festivalQuestion.description",
       axis: "culture",
       options: [
         {
           id: "",
-          text: "Modernize the celebrations to appeal to youth",
-          shortTermEffect: "+4 Knowledge, -3 Stability",
-          longTermHint: "Change is the only constant... for better or worse",
+          text: "decisions.culture.festivalQuestion.option1.text",
+          shortTermEffect: "decisions.culture.festivalQuestion.option1.effect",
+          longTermHint: "decisions.culture.festivalQuestion.option1.hint",
           statChanges: { knowledge: 4, stability: -3 },
           traitInfluence: "innovative",
           flagInfluence: "fragile_unity",
         },
         {
           id: "",
-          text: "Preserve ancient traditions strictly",
-          shortTermEffect: "+5 Stability, -2 Knowledge",
-          longTermHint: "The old ways have their own wisdom",
+          text: "decisions.culture.festivalQuestion.option2.text",
+          shortTermEffect: "decisions.culture.festivalQuestion.option2.effect",
+          longTermHint: "decisions.culture.festivalQuestion.option2.hint",
           statChanges: { stability: 5, knowledge: -2 },
           traitInfluence: "traditional",
         },
       ],
     },
     {
-      title: "The Foreign Artists",
-      description: "Renowned artists from a rival civilization seek sanctuary in your lands. Their work challenges local sensibilities.",
+      title: "decisions.culture.foreignArtists.title",
+      description: "decisions.culture.foreignArtists.description",
       axis: "culture",
       options: [
         {
           id: "",
-          text: "Welcome them and their controversial art",
-          shortTermEffect: "+6 Influence, +3 Knowledge, -4 Stability",
-          longTermHint: "Art is the mirror of society... not everyone likes what they see",
+          text: "decisions.culture.foreignArtists.option1.text",
+          shortTermEffect: "decisions.culture.foreignArtists.option1.effect",
+          longTermHint: "decisions.culture.foreignArtists.option1.hint",
           statChanges: { influence: 6, knowledge: 3, stability: -4 },
           traitInfluence: "innovative",
           flagInfluence: "cosmopolitan",
         },
         {
           id: "",
-          text: "Politely decline, protecting cultural purity",
-          shortTermEffect: "+4 Stability, -3 Influence",
-          longTermHint: "Walls protect, but also isolate",
+          text: "decisions.culture.foreignArtists.option2.text",
+          shortTermEffect: "decisions.culture.foreignArtists.option2.effect",
+          longTermHint: "decisions.culture.foreignArtists.option2.hint",
           statChanges: { stability: 4, influence: -3 },
           traitInfluence: "traditional",
           flagInfluence: "isolationist",
@@ -299,6 +300,7 @@ export interface IStorage {
   
   // Game state
   getGameState(sessionId: string): Promise<GameState>;
+  resetGame(sessionId: string): Promise<void>;
   
   // Decisions
   getCurrentDecision(sessionId: string): Promise<Decision | null>;
@@ -559,6 +561,13 @@ export class MemStorage implements IStorage {
 
   async getWorldState(): Promise<WorldState> {
     return this.worldState;
+  }
+
+  async resetGame(sessionId: string): Promise<void> {
+    this.civilizations.delete(sessionId);
+    this.decisions.delete(sessionId);
+    this.events.delete(sessionId);
+    this.updateWorldState();
   }
 
   async getGameState(sessionId: string): Promise<GameState> {

@@ -138,5 +138,17 @@ export async function registerRoutes(
     }
   });
 
+  // Reset game (delete civilization and decisions)
+  app.delete("/api/game", async (req: Request, res: Response) => {
+    try {
+      const sessionId = getSessionId(req);
+      await storage.resetGame(sessionId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error resetting game:", error);
+      res.status(500).json({ error: "Failed to reset game" });
+    }
+  });
+
   return httpServer;
 }
