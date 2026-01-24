@@ -1,19 +1,19 @@
-  {
-    "accountAssociation": {
-      "header": "eyJmaWQiOjI5MDY3MywidHlwZSI6ImF1dGgiLCJrZXkiOiIweGUwMkUyNTU3YkI4MDdDZjdFMzBDZUY4YzMxNDY5NjNhOGExZDQ0OTYifQ",
-      "payload": "eyJkb21haW4iOiJvbmNoYWluY2l2aWxpemF0aW9uLnJlcGxpdC5hcHAifQ",
-      "signature": "KRA8X0EnRQY/Q5n8dKvjleuyAXivo29ZCPXEjZS+qXNi23golMNLnC8XiSpFABJ/qW6JOw2vuDOUoDhETrigTRw="
-    },
+{
+  "accountAssociation": {
+    "header": "eyJmaWQiOjI5MDY3MywidHlwZSI6ImF1dGgiLCJrZXkiOiIweGUwMkUyNTU3YkI4MDdDZjdFMzBDZUY4YzMxNDY5NjNhOGExZDQ0OTYifQ",
+    "payload": "eyJkb21haW4iOiJvbmNoYWluY2l2aWxpemF0aW9uLnJlcGxpdC5hcHAifQ",
+    "signature": "KRA8X0EnRQY/Q5n8dKvjleuyAXivo29ZCPXEjZS+qXNi23golMNLnC8XiSpFABJ/qW6JOw2vuDOUoDhETrigTRw="
+  },
   "miniapp": {
     "version": "1",
     "name": "Onchain Civilization",
     "description": "A strategy game where you guide your civilization through the ages. One decision every 6 hours. No farming. No grinding. Just the weight of consequence.",
-    "iconUrl": "https://onchain-civilization.replit.app/icon.png",
-    "homeUrl": "https://onchain-civilization.replit.app",
-    "canonicalDomain": "onchain-civilization.replit.app",
-    "splashImageUrl": "https://onchain-civilization.replit.app/splash.png",
+    "iconUrl": "https://onchaincivilization.replit.app/icon.png",
+    "homeUrl": "https://onchaincivilization.replit.app",
+    "canonicalDomain": "onchaincivilization.replit.app",
+    "splashImageUrl": "https://onchaincivilization.replit.app/splash.png",
     "splashBackgroundColor": "#0f172a",
-    "webhookUrl": "https://onchain-civilization.replit.app/api/webhook",
+    "webhookUrl": "https://onchaincivilization.replit.app/api/webhook",
     "requiredChains": ["eip155:8453"],
     "tags": ["strategy", "civilization", "onchain", "game"],
     "primaryCategory": "games",
@@ -22,9 +22,10 @@
     "tagline": "Building a civilization.",
     "ogTitle": "Onchain Civilization",
     "ogDescription": "A strategy game where you guide your civilization through the ages.",
-    "ogImageUrl": "https://onchain-civilization.replit.app/og-image.png",
-    "heroImageUrl": "https://onchain-civilization.replit.app/hero.png",
-    "imageUrl": "https://onchain-civilization.replit.app/feed-image.png",
+    "ogImageUrl": "https://onchaincivilization.replit.app/og-image.png",
+    "heroImageUrl": "https://onchaincivilization.replit.app/hero.png",
+    "imageUrl": "https://onchaincivilization.replit.app/feed-image.png",
+    "castShareUrl": "https://onchaincivilization.replit.app",
     "screenshotUrls": []
   }
 }

@@ -18,11 +18,25 @@ export async function registerRoutes(
 ): Promise<Server> {
   // Serve static files from public folder (icons, splash, etc.)
   const publicPath = path.resolve(process.cwd(), "public");
-  app.use("/icon.png", express.static(path.join(publicPath, "icon.png")));
-  app.use("/splash.png", express.static(path.join(publicPath, "splash.png")));
-  app.use("/hero.png", express.static(path.join(publicPath, "hero.png")));
-  app.use("/og-image.png", express.static(path.join(publicPath, "og-image.png")));
-  app.use("/feed-image.png", express.static(path.join(publicPath, "feed-image.png")));
+  
+  // Helper to serve image files with proper headers
+  const serveImage = (filename: string) => (_req: Request, res: Response) => {
+    const filePath = path.join(publicPath, filename);
+    if (fs.existsSync(filePath)) {
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Cache-Control", "public, max-age=31536000");
+      res.sendFile(filePath);
+    } else {
+      res.status(404).send("Not found");
+    }
+  };
+
+  app.get("/icon.png", serveImage("icon.png"));
+  app.get("/splash.png", serveImage("splash.png"));
+  app.get("/hero.png", serveImage("hero.png"));
+  app.get("/og-image.png", serveImage("og-image.png"));
+  app.get("/feed-image.png", serveImage("feed-image.png"));
+  app.get("/favicon.png", serveImage("icon.png")); // Use icon as favicon
 
   // Serve farcaster.json manifest at /.well-known/farcaster.json
   app.get("/.well-known/farcaster.json", (_req: Request, res: Response) => {
