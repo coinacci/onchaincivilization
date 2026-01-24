@@ -127,41 +127,19 @@ export default function Game() {
   const createCivilization = useMutation({
     mutationFn: async (data: InsertCivilization) => {
       const response = await apiRequest("POST", "/api/civilization", data);
-      // Return the civilization from the response
-      return response.json();
+      // Server now returns full game state (includes first decision)
+      return response.json() as Promise<GameState>;
     },
-    onSuccess: (civilization: any) => {
+    onSuccess: (newGameState: GameState) => {
       toast({
         title: t("errors.civilizationFounded"),
         description: t("errors.journeyBegins"),
       });
       
-      // Construct game state with the new civilization
-      const newGameState: GameState = {
-        civilization: civilization,
-        currentDecision: null,
-        recentEvents: [],
-        worldState: queryGameState?.worldState || {
-          globalTrust: 50,
-          globalConflict: 30,
-          globalInnovation: 40,
-          globalCentralization: 45,
-          currentEra: "nomadic",
-          activeGlobalEvents: [],
-          totalCivilizations: 1,
-          lastUpdate: Date.now(),
-        },
-        canMakeDecision: true,
-        nextDecisionTime: Date.now() + 6 * 60 * 60 * 1000,
-      };
-      
       // Set local state immediately for instant UI update
       setLocalGameState(newGameState);
       // Also update the query cache for consistency
       queryClient.setQueryData(["/api/game"], newGameState);
-      
-      // Force refetch to get actual decision from server
-      setTimeout(() => refetch(), 500);
     },
     onError: (error: Error) => {
       toast({

@@ -91,8 +91,11 @@ export async function registerRoutes(
         return;
       }
 
-      const civilization = await storage.createCivilization(userId, parsed.data);
-      res.json(civilization);
+      await storage.createCivilization(userId, parsed.data);
+      
+      // Return full game state (includes first decision)
+      const gameState = await storage.getGameState(userId);
+      res.json(gameState);
     } catch (error) {
       console.error("Error creating civilization:", error);
       res.status(500).json({ error: "Failed to create civilization" });
