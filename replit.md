@@ -33,21 +33,50 @@ A Farcaster-native strategy game where you guide your civilization through the a
 - Global trends: Trust, Conflict, Innovation, Centralization
 - Global events triggered by collective behavior
 
+## New Features (Jan 2026)
+
+### Multi-Language Support (i18n)
+- English, Turkish (Türkçe), Spanish (Español)
+- Language selector in header with globe icon
+- All UI text is translated
+- Uses i18next with browser language detection
+- Translations in `client/src/lib/i18n.ts`
+
+### Light/Dark Theme
+- Theme toggle in header (sun/moon icon)
+- Dark mode: Deep blue with gold accents
+- Light mode: Warm parchment colors
+- Stored in localStorage
+- CSS variables in `client/src/index.css`
+
+### Wallet Connection (Farcaster/Base)
+- MetaMask and Web3 wallet support
+- Base network detection (chainId 8453)
+- Automatic network switching prompt
+- Can add Base network to wallet if missing
+- All wallet UI strings are translated
+
 ## Project Structure
 
 ```
 ├── client/
 │   ├── src/
 │   │   ├── components/          # Reusable UI components
+│   │   │   ├── AppHeader.tsx        # App header with language/theme/wallet
 │   │   │   ├── CivilizationHeader.tsx
 │   │   │   ├── CreateCivilization.tsx
 │   │   │   ├── DecisionCard.tsx
 │   │   │   ├── EraBadge.tsx
 │   │   │   ├── EventFeed.tsx
 │   │   │   ├── HistoryTimeline.tsx
+│   │   │   ├── LanguageSelector.tsx # i18n language picker
 │   │   │   ├── StatBar.tsx
+│   │   │   ├── ThemeToggle.tsx      # Light/dark mode toggle
 │   │   │   ├── TraitBadge.tsx
+│   │   │   ├── WalletConnect.tsx    # Web3 wallet connection
 │   │   │   └── WorldStatePanel.tsx
+│   │   ├── lib/
+│   │   │   └── i18n.ts          # Translations (en, tr, es)
 │   │   ├── pages/
 │   │   │   ├── Landing.tsx      # Landing page with game intro
 │   │   │   ├── Game.tsx         # Main game dashboard
