@@ -7,7 +7,7 @@
   "miniapp": {
     "version": "1",
     "name": "Onchain Civilization",
-    "description": "A Farcaster-native strategy game where you guide your civilization through the ages. One decision every 6 hours. No farming. No grinding. Just the weight of consequence.",
+    "description": "A strategy game where you guide your civilization through the ages. One decision every 6 hours. No farming. No grinding. Just the weight of consequence.",
     "iconUrl": "https://onchain-civilization.replit.app/icon.png",
     "homeUrl": "https://onchain-civilization.replit.app",
     "canonicalDomain": "onchain-civilization.replit.app",
@@ -21,7 +21,7 @@
     "buttonTitle": "Begin Your Legacy",
     "tagline": "Building a civilization.",
     "ogTitle": "Onchain Civilization",
-    "ogDescription": "A Farcaster-native strategy game where you guide your civilization through the ages.",
+    "ogDescription": "A strategy game where you guide your civilization through the ages.",
     "ogImageUrl": "https://onchain-civilization.replit.app/og-image.png",
     "heroImageUrl": "https://onchain-civilization.replit.app/hero.png",
     "imageUrl": "https://onchain-civilization.replit.app/feed-image.png",
