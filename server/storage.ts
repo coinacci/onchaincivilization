@@ -372,7 +372,8 @@ export class MemStorage implements IStorage {
     let totalInfluence = 0;
     let count = 0;
 
-    for (const civ of this.civilizations.values()) {
+    const civs = Array.from(this.civilizations.values());
+    for (const civ of civs) {
       totalKnowledge += civ.stats.knowledge;
       totalStability += civ.stats.stability;
       totalProsperity += civ.stats.prosperity;
