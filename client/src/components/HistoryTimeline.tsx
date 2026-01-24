@@ -48,6 +48,13 @@ export function HistoryTimeline({
     );
   }
 
+  // Helper to translate or return original text if not a translation key
+  const translateText = (text: string): string => {
+    const translated = t(text);
+    // If translation returns the same key, it means no translation exists
+    return translated === text && !text.startsWith("decisions.") ? text : translated;
+  };
+
   return (
     <Card className="p-5" data-testid="card-history">
       <div className="flex items-center gap-2 mb-4">
@@ -58,7 +65,7 @@ export function HistoryTimeline({
         </Badge>
       </div>
 
-      <div className="relative space-y-0">
+      <div className="relative space-y-0 max-h-[240px] overflow-y-auto pr-2">
         <div className="absolute left-[11px] top-3 bottom-3 w-0.5 bg-border" />
 
         {displayHistory.map((record, index) => (
@@ -78,12 +85,12 @@ export function HistoryTimeline({
 
             <div className="space-y-1">
               <div className="flex items-start justify-between gap-2">
-                <p className="font-medium text-sm">{record.title}</p>
+                <p className="font-medium text-sm">{translateText(record.title)}</p>
                 <span className="text-xs text-muted-foreground shrink-0">
                   {formatDistanceToNow(record.timestamp, { addSuffix: true })}
                 </span>
               </div>
-              <p className="text-sm text-muted-foreground">{record.optionText}</p>
+              <p className="text-sm text-muted-foreground">{translateText(record.optionText)}</p>
             </div>
           </div>
         ))}
