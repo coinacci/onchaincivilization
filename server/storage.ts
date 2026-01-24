@@ -570,22 +570,62 @@ export class MemStorage implements IStorage {
     this.updateWorldState();
   }
 
+  // Decision windows are 6 hours each, starting from midnight UTC
+  // Window 0: 00:00-06:00, Window 1: 06:00-12:00, Window 2: 12:00-18:00, Window 3: 18:00-24:00
+  private DECISION_INTERVAL = 6 * 60 * 60 * 1000; // 6 hours in ms
+
+  private getCurrentDecisionWindow(): number {
+    const now = Date.now();
+    // Calculate window number since epoch (absolute window number)
+    return Math.floor(now / this.DECISION_INTERVAL);
+  }
+
+  private getNextDecisionWindowStart(): number {
+    const currentWindow = this.getCurrentDecisionWindow();
+    return (currentWindow + 1) * this.DECISION_INTERVAL;
+  }
+
   async getGameState(sessionId: string): Promise<GameState> {
     const civ = this.civilizations.get(sessionId) || null;
-    const decision = civ ? this.decisions.get(sessionId) || null : null;
+    let decision = civ ? this.decisions.get(sessionId) || null : null;
     const events = this.events.get(sessionId) || [];
 
-    // For MVP, allow decisions every 10 seconds (in production: 6 hours)
-    const DECISION_COOLDOWN = 10 * 1000; // 10 seconds for testing
-    // const DECISION_COOLDOWN = 6 * 60 * 60 * 1000; // 6 hours for production
+    const currentWindow = this.getCurrentDecisionWindow();
+    
+    // Check if civilzation can make a decision in the current window
+    let canMakeDecision = false;
+    
+    if (civ) {
+      // Get the window number of the last decision (if any)
+      const lastDecisionWindow = civ.lastDecisionTime 
+        ? Math.floor(civ.lastDecisionTime / this.DECISION_INTERVAL)
+        : -1; // Never made a decision
+      
+      // Can make decision if:
+      // 1. Never made a decision before, OR
+      // 2. Last decision was in a previous window (not current window)
+      canMakeDecision = lastDecisionWindow < currentWindow;
+      
+      // If can make decision but no decision exists, generate one
+      if (canMakeDecision && !decision) {
+        decision = this.generateDecision(civ);
+        this.decisions.set(sessionId, decision);
+      }
+      
+      // If the stored decision is from a previous window, generate a new one
+      // This handles the case where user missed previous decisions
+      if (decision && decision.timestamp) {
+        const decisionWindow = Math.floor(decision.timestamp / this.DECISION_INTERVAL);
+        if (decisionWindow < currentWindow && canMakeDecision) {
+          // Generate new decision for current window - old one is lost
+          decision = this.generateDecision(civ);
+          this.decisions.set(sessionId, decision);
+        }
+      }
+    }
 
-    const canMakeDecision = civ
-      ? !civ.lastDecisionTime || Date.now() - civ.lastDecisionTime >= DECISION_COOLDOWN
-      : false;
-
-    const nextDecisionTime = civ?.lastDecisionTime
-      ? civ.lastDecisionTime + DECISION_COOLDOWN
-      : null;
+    // Next decision time is the start of the next window
+    const nextDecisionTime = this.getNextDecisionWindowStart();
 
     return {
       civilization: civ,
