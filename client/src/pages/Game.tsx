@@ -113,7 +113,8 @@ export default function Game() {
   useEffect(() => {
     if (wantsNewGame && gameState?.civilization && !isResetting) {
       setIsResetting(true);
-      fetch("/api/game", { method: "DELETE", credentials: "include" })
+      // Use apiRequest to include Farcaster FID header
+      apiRequest("DELETE", "/api/game")
         .then(() => {
           setLocalGameState(null);
           queryClient.invalidateQueries({ queryKey: ["/api/game"] });
