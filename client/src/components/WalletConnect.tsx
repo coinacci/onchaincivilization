@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Wallet, LogOut, Copy, Check, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { sdk } from "@farcaster/miniapp-sdk";
 
 // Base Mainnet chain ID
 const BASE_CHAIN_ID = 8453;
@@ -36,11 +37,90 @@ export function WalletConnect() {
   const [copied, setCopied] = useState(false);
   const [isWrongNetwork, setIsWrongNetwork] = useState(false);
   const [currentChainId, setCurrentChainId] = useState<number | null>(null);
+  const [provider, setProvider] = useState<any>(null);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [isMiniApp, setIsMiniApp] = useState(false);
 
-  // Check current network
-  const checkNetwork = async (ethereum: any) => {
+  // Initialize SDK and detect context
+  useEffect(() => {
+    const initializeWallet = async () => {
+      let miniAppProvider: any = null;
+      
+      // Try to get Mini App provider (works for both Farcaster and Base App)
+      // Both Farcaster (Warpcast) and Base App use the same SDK
+      try {
+        if (sdk && sdk.wallet && typeof sdk.wallet.getEthereumProvider === "function") {
+          // Try to get provider - this will work in Mini App contexts
+          miniAppProvider = await sdk.wallet.getEthereumProvider();
+          
+          if (miniAppProvider) {
+            setProvider(miniAppProvider);
+            setIsMiniApp(true);
+            
+            // In Mini App context, auto-connect immediately
+            // This is the expected behavior for Farcaster/Base App
+            try {
+              // First try eth_accounts to see if already connected
+              let accounts = await miniAppProvider.request({ 
+                method: "eth_accounts" 
+              });
+              
+              // If no accounts, request connection (auto-approved in Mini App)
+              if (!accounts || accounts.length === 0) {
+                accounts = await miniAppProvider.request({ 
+                  method: "eth_requestAccounts" 
+                });
+              }
+              
+              if (accounts && accounts.length > 0) {
+                setAddress(accounts[0]);
+                setIsConnected(true);
+                await checkNetworkWithProvider(miniAppProvider);
+              }
+            } catch (e) {
+              console.log("Auto-connect in Mini App failed:", e);
+            }
+            
+            setIsInitialized(true);
+            return;
+          }
+        }
+      } catch (e) {
+        // Not in Mini App context - this is expected for browser
+        console.log("Not in Mini App context, using browser wallet");
+      }
+      
+      // Fallback to browser wallet (MetaMask, Coinbase Wallet extension, etc.)
+      if (typeof window !== "undefined" && (window as any).ethereum) {
+        const browserProvider = (window as any).ethereum;
+        setProvider(browserProvider);
+        setIsMiniApp(false);
+        
+        // Check if already connected in browser
+        try {
+          const accounts = await browserProvider.request({ 
+            method: "eth_accounts" 
+          });
+          if (accounts && accounts.length > 0) {
+            setAddress(accounts[0]);
+            setIsConnected(true);
+            await checkNetworkWithProvider(browserProvider);
+          }
+        } catch (e) {
+          console.log("No existing browser wallet connection");
+        }
+      }
+      
+      setIsInitialized(true);
+    };
+
+    initializeWallet();
+  }, []);
+
+  // Check current network with given provider
+  const checkNetworkWithProvider = async (ethProvider: any) => {
     try {
-      const chainIdHex = await ethereum.request({ method: "eth_chainId" });
+      const chainIdHex = await ethProvider.request({ method: "eth_chainId" });
       const chainId = parseInt(chainIdHex, 16);
       setCurrentChainId(chainId);
       setIsWrongNetwork(chainId !== BASE_CHAIN_ID);
@@ -52,12 +132,10 @@ export function WalletConnect() {
 
   // Switch to Base network
   const switchToBase = async () => {
-    if (typeof window === "undefined" || !(window as any).ethereum) return;
-    
-    const ethereum = (window as any).ethereum;
+    if (!provider) return;
     
     try {
-      await ethereum.request({
+      await provider.request({
         method: "wallet_switchEthereumChain",
         params: [{ chainId: BASE_CHAIN_ID_HEX }],
       });
@@ -67,7 +145,7 @@ export function WalletConnect() {
       // Chain not added - try to add it
       if (switchError.code === 4902) {
         try {
-          await ethereum.request({
+          await provider.request({
             method: "wallet_addEthereumChain",
             params: [BASE_NETWORK_PARAMS],
           });
@@ -82,9 +160,7 @@ export function WalletConnect() {
 
   // Listen for account and chain changes
   useEffect(() => {
-    if (typeof window === "undefined" || !(window as any).ethereum) return;
-    
-    const ethereum = (window as any).ethereum;
+    if (!provider) return;
 
     const handleAccountsChanged = (accounts: string[]) => {
       if (accounts.length === 0) {
@@ -92,6 +168,7 @@ export function WalletConnect() {
         setAddress(null);
       } else {
         setAddress(accounts[0]);
+        setIsConnected(true);
       }
     };
 
@@ -101,24 +178,52 @@ export function WalletConnect() {
       setIsWrongNetwork(chainId !== BASE_CHAIN_ID);
     };
 
-    ethereum.on("accountsChanged", handleAccountsChanged);
-    ethereum.on("chainChanged", handleChainChanged);
+    // Subscribe to events if supported
+    if (provider.on) {
+      provider.on("accountsChanged", handleAccountsChanged);
+      provider.on("chainChanged", handleChainChanged);
 
-    return () => {
-      ethereum.removeListener("accountsChanged", handleAccountsChanged);
-      ethereum.removeListener("chainChanged", handleChainChanged);
-    };
-  }, []);
+      return () => {
+        if (provider.removeListener) {
+          provider.removeListener("accountsChanged", handleAccountsChanged);
+          provider.removeListener("chainChanged", handleChainChanged);
+        }
+      };
+    }
+  }, [provider]);
 
   const connectWallet = async () => {
     setIsConnecting(true);
     
     try {
-      if (typeof window !== "undefined" && (window as any).ethereum) {
-        const ethereum = (window as any).ethereum;
+      let ethProvider = provider;
+      
+      // If no provider yet, try to get one
+      if (!ethProvider) {
+        // Try Mini App SDK first
+        try {
+          if (sdk && sdk.wallet && typeof sdk.wallet.getEthereumProvider === "function") {
+            ethProvider = await sdk.wallet.getEthereumProvider();
+            if (ethProvider) {
+              setProvider(ethProvider);
+              setIsMiniApp(true);
+            }
+          }
+        } catch (e) {
+          console.log("Mini App provider not available");
+        }
         
+        // Fallback to browser wallet
+        if (!ethProvider && typeof window !== "undefined" && (window as any).ethereum) {
+          ethProvider = (window as any).ethereum;
+          setProvider(ethProvider);
+          setIsMiniApp(false);
+        }
+      }
+      
+      if (ethProvider) {
         // Request account access
-        const accounts = await ethereum.request({ 
+        const accounts = await ethProvider.request({ 
           method: "eth_requestAccounts" 
         });
         
@@ -127,7 +232,7 @@ export function WalletConnect() {
           setIsConnected(true);
           
           // Check network after connecting
-          await checkNetwork(ethereum);
+          await checkNetworkWithProvider(ethProvider);
           
           toast({
             title: t("wallet.connected"),
@@ -171,6 +276,22 @@ export function WalletConnect() {
   const shortAddress = address 
     ? `${address.slice(0, 6)}...${address.slice(-4)}` 
     : "";
+
+  // Show loading state while initializing
+  if (!isInitialized) {
+    return (
+      <Button
+        variant="default"
+        size="sm"
+        disabled
+        className="gap-2"
+        data-testid="button-connect-wallet-loading"
+      >
+        <Wallet className="w-4 h-4" />
+        <span className="hidden sm:inline">...</span>
+      </Button>
+    );
+  }
 
   if (!isConnected) {
     return (

@@ -50,7 +50,9 @@ A Farcaster-native strategy game where you guide your civilization through the a
 - CSS variables in `client/src/index.css`
 
 ### Wallet Connection (Farcaster/Base)
-- MetaMask and Web3 wallet support
+- **Farcaster Mini App SDK integration** - Auto-connects to user's Farcaster wallet when opened in Warpcast/Farcaster
+- Uses `@farcaster/miniapp-sdk` for native Farcaster wallet connection
+- Falls back to MetaMask/browser wallet for regular web access
 - Base network detection (chainId 8453)
 - Automatic network switching prompt
 - Can add Base network to wallet if missing
