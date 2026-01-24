@@ -95,16 +95,18 @@ export default function Game() {
 
   const createCivilization = useMutation({
     mutationFn: async (data: InsertCivilization) => {
-      return apiRequest("POST", "/api/civilization", data);
+      const response = await apiRequest("POST", "/api/civilization", data);
+      // After creating civilization, fetch the updated game state
+      const gameResponse = await fetch("/api/game", { credentials: "include" });
+      return gameResponse.json();
     },
-    onSuccess: async () => {
+    onSuccess: async (newGameState: GameState) => {
       toast({
         title: t("errors.civilizationFounded"),
         description: t("errors.journeyBegins"),
       });
-      // Invalidate and refetch to update the game state
-      await queryClient.invalidateQueries({ queryKey: ["/api/game"] });
-      await refetch();
+      // Directly update the cache with the new game state
+      queryClient.setQueryData(["/api/game"], newGameState);
     },
     onError: (error: Error) => {
       toast({
