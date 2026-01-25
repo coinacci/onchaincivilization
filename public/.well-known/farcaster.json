@@ -7,6 +7,8 @@
   "miniapp": {
     "version": "1",
     "name": "Onchain Civilization",
+    "author": "coinacci",
+    "authorUrl": "https://warpcast.com/coinacci",
     "description": "A strategy game where you guide your civilization through the ages. One decision every 6 hours. No farming. No grinding. Just the weight of consequence.",
     "iconUrl": "https://onchaincivilization.replit.app/icon.png",
     "homeUrl": "https://onchaincivilization.replit.app",
@@ -16,6 +18,7 @@
     "webhookUrl": "https://onchaincivilization.replit.app/api/webhook",
     "requiredChains": ["eip155:8453"],
     "tags": ["strategy", "civilization", "onchain", "game"],
+    "noindex": "false",
     "primaryCategory": "games",
     "subtitle": "Determinant of history",
     "buttonTitle": "Begin Your Legacy",
