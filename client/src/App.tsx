@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppHeader } from "@/components/AppHeader";
+import { InfoMenuProvider } from "@/contexts/InfoMenuContext";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/Landing";
 import Game from "@/pages/Game";
@@ -26,12 +27,14 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <div className="min-h-screen flex flex-col">
-          <AppHeader />
-          <main className="flex-1">
-            <Router />
-          </main>
-        </div>
+        <InfoMenuProvider>
+          <div className="min-h-screen flex flex-col">
+            <AppHeader />
+            <main className="flex-1">
+              <Router />
+            </main>
+          </div>
+        </InfoMenuProvider>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
