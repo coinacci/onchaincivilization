@@ -15,8 +15,6 @@ import {
   Clock,
   Brain,
   Globe,
-  Scroll,
-  Zap,
   Crown,
   Shield,
   Sparkles,
@@ -65,16 +63,6 @@ export function InfoMenu({ externalOpen, onExternalOpenChange }: InfoMenuProps) 
       icon: <Globe className="w-6 h-6" />,
       title: t("features.sharedWorld.title"),
       description: t("features.sharedWorld.description"),
-    },
-    {
-      icon: <Scroll className="w-6 h-6" />,
-      title: t("features.history.title"),
-      description: t("features.history.description"),
-    },
-    {
-      icon: <Zap className="w-6 h-6" />,
-      title: t("features.globalEvents.title"),
-      description: t("features.globalEvents.description"),
     },
     {
       icon: <Crown className="w-6 h-6" />,
