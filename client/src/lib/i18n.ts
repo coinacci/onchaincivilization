@@ -509,6 +509,23 @@ const resources = {
             },
           },
         },
+        // Legacy format (era-less) for backward compatibility with existing decision history
+        knowledge: {
+          scholarsDilemma: { title: "The Scholar's Dilemma", description: "Your kingdom's brightest minds propose two paths of research.", option1: { text: "Fund theoretical research into natural philosophy", effect: "+5 Knowledge, -3 Prosperity", hint: "May unlock future innovations" }, option2: { text: "Focus on practical applications for agriculture", effect: "+3 Prosperity, +2 Knowledge", hint: "Immediate gains" } },
+          foreignTexts: { title: "Foreign Texts Discovered", description: "Traders bring ancient manuscripts from distant lands.", option1: { text: "Embrace the new knowledge openly", effect: "+8 Knowledge, -5 Stability", hint: "Progress often comes with growing pains" }, option2: { text: "Study secretly while maintaining traditions publicly", effect: "+4 Knowledge, +2 Stability", hint: "Hidden knowledge breeds hidden powers" } },
+        },
+        trade: {
+          merchantProposal: { title: "The Merchant's Proposal", description: "A wealthy merchant guild offers exclusive trade rights in exchange for political influence.", option1: { text: "Accept the deal for immediate wealth", effect: "+8 Prosperity, -4 Stability", hint: "Gold speaks, but who controls the voice?" }, option2: { text: "Reject and maintain state control of trade", effect: "+4 Stability, -2 Prosperity", hint: "Control has its own currency" } },
+          distantMarkets: { title: "The Distant Markets", description: "Explorers report rich trade opportunities across treacherous waters.", option1: { text: "Fund the expedition with state resources", effect: "+2 Influence, Risk of -10 or +15 Prosperity", hint: "Fortune favors the bold" }, option2: { text: "Let private merchants bear the risk", effect: "+3 Stability, potential +5 Prosperity later", hint: "Safe paths rarely lead to greatness" } },
+        },
+        power: {
+          borderDispute: { title: "The Border Dispute", description: "A neighboring territory disputes your border claims.", option1: { text: "March with overwhelming force", effect: "+10 Influence, -8 Stability, -5 Prosperity", hint: "Victory writes history" }, option2: { text: "Negotiate from a position of strength", effect: "+5 Influence, +3 Stability", hint: "Diplomacy is war by other means" } },
+          generalAmbition: { title: "The General's Ambition", description: "Your most successful general grows popular with the troops.", option1: { text: "Promote him to a position of honor - and surveillance", effect: "+4 Influence, +2 Stability", hint: "Keep friends close, but rivals closer" }, option2: { text: "Strip him of command before he becomes a threat", effect: "-6 Influence, +5 Stability", hint: "Paranoia is just another word for foresight" } },
+        },
+        culture: {
+          festivalQuestion: { title: "The Festival Question", description: "The ancient harvest festival approaches.", option1: { text: "Modernize the celebrations to appeal to youth", effect: "+4 Knowledge, -3 Stability", hint: "Change is the only constant" }, option2: { text: "Preserve ancient traditions strictly", effect: "+5 Stability, -2 Knowledge", hint: "The old ways have their own wisdom" } },
+          foreignArtists: { title: "The Foreign Artists", description: "Renowned artists from a rival civilization seek sanctuary in your lands.", option1: { text: "Welcome them and their controversial art", effect: "+6 Influence, +3 Knowledge, -4 Stability", hint: "Art is the mirror of society" }, option2: { text: "Politely decline, protecting cultural purity", effect: "+4 Stability, -3 Influence", hint: "Walls protect, but also isolate" } },
+        },
       },
       // Header
       header: {
@@ -788,6 +805,23 @@ const resources = {
             virtualReality: { title: "Sanal Gerçeklik", description: "VR dünyaları kaçış sunuyor ama gerçekliği bulanıklaştırıyor.", option1: { text: "Sanal deneyimleri benimse", effect: "+10 Bilgi, +8 Refah, -7 İstikrar", hint: "Yeni sınırlar bekliyor" }, option2: { text: "Gerçek dünya etkileşimini teşvik et", effect: "+6 İstikrar, +4 Bilgi", hint: "Gerçeklik önemlidir" } },
             digitalIdentity: { title: "Dijital Kimlik", description: "Vatandaşlar devlet kontrolünde birleşik dijital kimliklere sahip olmalı mı?", option1: { text: "Dijital kimlik uygula", effect: "+10 İstikrar, +6 Etki, -4 Bilgi", hint: "Verimlilik ve güvenlik" }, option2: { text: "Merkezi olmayan kimliğe izin ver", effect: "+8 Bilgi, +5 Etki, -6 İstikrar", hint: "Bireysel kontrol" } },
           },
+        },
+        // Legacy format (era-less) for backward compatibility
+        knowledge: {
+          scholarsDilemma: { title: "Bilginin İkilemi", description: "Krallığınızın en parlak zihinleri iki araştırma yolu öneriyor.", option1: { text: "Doğa felsefesi üzerine teorik araştırmayı finanse et", effect: "+5 Bilgi, -3 Refah", hint: "Gelecekteki yeniliklerin kilidini açabilir" }, option2: { text: "Tarım için pratik uygulamalara odaklan", effect: "+3 Refah, +2 Bilgi", hint: "Anlık kazanımlar" } },
+          foreignTexts: { title: "Yabancı Metinler Keşfedildi", description: "Tüccarlar uzak diyarlardan antik el yazmaları getiriyor.", option1: { text: "Yeni bilgiyi açıkça benimse", effect: "+8 Bilgi, -5 İstikrar", hint: "İlerleme genellikle büyüme sancılarıyla gelir" }, option2: { text: "Gizlice çalış, kamuoyunda gelenekleri sürdür", effect: "+4 Bilgi, +2 İstikrar", hint: "Gizli bilgi, gizli güçler doğurur" } },
+        },
+        trade: {
+          merchantProposal: { title: "Tüccarın Teklifi", description: "Zengin bir tüccar loncası, siyasi etki karşılığında özel ticaret hakları teklif ediyor.", option1: { text: "Anında zenginlik için anlaşmayı kabul et", effect: "+8 Refah, -4 İstikrar", hint: "Altın konuşur, ama sesi kim kontrol ediyor?" }, option2: { text: "Reddet ve ticaretin devlet kontrolünü sürdür", effect: "+4 İstikrar, -2 Refah", hint: "Kontrolün de kendi para birimi var" } },
+          distantMarkets: { title: "Uzak Pazarlar", description: "Kaşifler tehlikeli suların ötesinde zengin ticaret fırsatları bildiriyor.", option1: { text: "Seferi devlet kaynaklarıyla finanse et", effect: "+2 Etki, -10 veya +15 Refah riski", hint: "Talih cesurların yanında" }, option2: { text: "Özel tüccarların riski üstlenmesine izin ver", effect: "+3 İstikrar, potansiyel +5 Refah sonra", hint: "Güvenli yollar nadiren büyüklüğe götürür" } },
+        },
+        power: {
+          borderDispute: { title: "Sınır Anlaşmazlığı", description: "Komşu bir bölge sınır iddialarınıza itiraz ediyor.", option1: { text: "Ezici güçle yürü", effect: "+10 Etki, -8 İstikrar, -5 Refah", hint: "Zafer tarihi yazar" }, option2: { text: "Güçlü bir konumdan müzakere et", effect: "+5 Etki, +3 İstikrar", hint: "Diplomasi, başka araçlarla savaştır" } },
+          generalAmbition: { title: "Generalin Hırsı", description: "En başarılı generaliniz askerler arasında popüler oluyor.", option1: { text: "Onu onur - ve gözetim - konumuna terfi ettir", effect: "+4 Etki, +2 İstikrar", hint: "Dostlarını yakın tut, rakiplerini daha yakın" }, option2: { text: "Tehdit olmadan komutanlığını elinden al", effect: "-6 Etki, +5 İstikrar", hint: "Paranoya, öngörünün başka bir adıdır" } },
+        },
+        culture: {
+          festivalQuestion: { title: "Festival Sorusu", description: "Antik hasat festivali yaklaşıyor.", option1: { text: "Gençlere hitap etmek için kutlamaları modernleştir", effect: "+4 Bilgi, -3 İstikrar", hint: "Değişim tek sabittir" }, option2: { text: "Antik gelenekleri katı bir şekilde koru", effect: "+5 İstikrar, -2 Bilgi", hint: "Eski yolların kendi bilgeliği var" } },
+          foreignArtists: { title: "Yabancı Sanatçılar", description: "Rakip bir medeniyetten ünlü sanatçılar topraklarınıza sığınmak istiyor.", option1: { text: "Onları ve tartışmalı sanatlarını karşıla", effect: "+6 Etki, +3 Bilgi, -4 İstikrar", hint: "Sanat toplumun aynasıdır" }, option2: { text: "Nazikçe reddet, kültürel saflığı koru", effect: "+4 İstikrar, -3 Etki", hint: "Duvarlar korur, ama aynı zamanda izole eder" } },
         },
       },
       // Wallet
@@ -1093,6 +1127,23 @@ const resources = {
             virtualReality: { title: "Realidad Virtual", description: "Los mundos VR ofrecen escape pero difuminan la realidad.", option1: { text: "Abrazar experiencias virtuales", effect: "+10 Conocimiento, +8 Prosperidad, -7 Estabilidad", hint: "Nuevas fronteras esperan" }, option2: { text: "Promover el compromiso con el mundo real", effect: "+6 Estabilidad, +4 Conocimiento", hint: "La realidad importa" } },
             digitalIdentity: { title: "Identidad Digital", description: "¿Deberían los ciudadanos tener identidades digitales unificadas controladas por el estado?", option1: { text: "Implementar IDs digitales", effect: "+10 Estabilidad, +6 Influencia, -4 Conocimiento", hint: "Eficiencia y seguridad" }, option2: { text: "Permitir identidad descentralizada", effect: "+8 Conocimiento, +5 Influencia, -6 Estabilidad", hint: "Control individual" } },
           },
+        },
+        // Legacy format (era-less) for backward compatibility
+        knowledge: {
+          scholarsDilemma: { title: "El Dilema del Erudito", description: "Las mentes más brillantes de tu reino proponen dos caminos de investigación.", option1: { text: "Financiar investigación teórica en filosofía natural", effect: "+5 Conocimiento, -3 Prosperidad", hint: "Puede desbloquear innovaciones futuras" }, option2: { text: "Enfocarse en aplicaciones prácticas para agricultura", effect: "+3 Prosperidad, +2 Conocimiento", hint: "Ganancias inmediatas" } },
+          foreignTexts: { title: "Textos Extranjeros Descubiertos", description: "Comerciantes traen manuscritos antiguos de tierras lejanas.", option1: { text: "Abrazar el nuevo conocimiento abiertamente", effect: "+8 Conocimiento, -5 Estabilidad", hint: "El progreso a menudo viene con dolores de crecimiento" }, option2: { text: "Estudiar en secreto mientras se mantienen las tradiciones públicamente", effect: "+4 Conocimiento, +2 Estabilidad", hint: "El conocimiento oculto genera poderes ocultos" } },
+        },
+        trade: {
+          merchantProposal: { title: "La Propuesta del Mercader", description: "Un gremio de comerciantes adinerados ofrece derechos comerciales exclusivos a cambio de influencia política.", option1: { text: "Aceptar el trato para riqueza inmediata", effect: "+8 Prosperidad, -4 Estabilidad", hint: "El oro habla, pero ¿quién controla la voz?" }, option2: { text: "Rechazar y mantener el control estatal del comercio", effect: "+4 Estabilidad, -2 Prosperidad", hint: "El control tiene su propia moneda" } },
+          distantMarkets: { title: "Los Mercados Distantes", description: "Exploradores reportan ricas oportunidades comerciales a través de aguas peligrosas.", option1: { text: "Financiar la expedición con recursos estatales", effect: "+2 Influencia, Riesgo de -10 o +15 Prosperidad", hint: "La fortuna favorece a los audaces" }, option2: { text: "Dejar que los comerciantes privados asuman el riesgo", effect: "+3 Estabilidad, potencial +5 Prosperidad después", hint: "Los caminos seguros rara vez llevan a la grandeza" } },
+        },
+        power: {
+          borderDispute: { title: "La Disputa Fronteriza", description: "Un territorio vecino disputa tus reclamos fronterizos.", option1: { text: "Marchar con fuerza abrumadora", effect: "+10 Influencia, -8 Estabilidad, -5 Prosperidad", hint: "La victoria escribe la historia" }, option2: { text: "Negociar desde una posición de fuerza", effect: "+5 Influencia, +3 Estabilidad", hint: "La diplomacia es guerra por otros medios" } },
+          generalAmbition: { title: "La Ambición del General", description: "Tu general más exitoso se vuelve popular entre las tropas.", option1: { text: "Promoverlo a una posición de honor - y vigilancia", effect: "+4 Influencia, +2 Estabilidad", hint: "Mantén a los amigos cerca, pero a los rivales más cerca" }, option2: { text: "Quitarle el mando antes de que se convierta en amenaza", effect: "-6 Influencia, +5 Estabilidad", hint: "La paranoia es solo otra palabra para previsión" } },
+        },
+        culture: {
+          festivalQuestion: { title: "La Cuestión del Festival", description: "Se acerca el antiguo festival de la cosecha.", option1: { text: "Modernizar las celebraciones para atraer a la juventud", effect: "+4 Conocimiento, -3 Estabilidad", hint: "El cambio es la única constante" }, option2: { text: "Preservar las tradiciones antiguas estrictamente", effect: "+5 Estabilidad, -2 Conocimiento", hint: "Los viejos caminos tienen su propia sabiduría" } },
+          foreignArtists: { title: "Los Artistas Extranjeros", description: "Artistas renombrados de una civilización rival buscan refugio en tus tierras.", option1: { text: "Darles la bienvenida a ellos y su arte controvertido", effect: "+6 Influencia, +3 Conocimiento, -4 Estabilidad", hint: "El arte es el espejo de la sociedad" }, option2: { text: "Declinar educadamente, protegiendo la pureza cultural", effect: "+4 Estabilidad, -3 Influencia", hint: "Los muros protegen, pero también aíslan" } },
         },
       },
       // Header
