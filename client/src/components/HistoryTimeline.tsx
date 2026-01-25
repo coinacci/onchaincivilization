@@ -48,11 +48,11 @@ export function HistoryTimeline({
     );
   }
 
-  // Helper to translate text - uses i18next with proper fallback
+  // Helper to translate or return original text if not a translation key
   const translateText = (text: string): string => {
-    if (!text) return "";
-    // Use t() which will return the translated value or the key itself if not found
-    return t(text);
+    const translated = t(text);
+    // If translation returns the same key, it means no translation exists
+    return translated === text && !text.startsWith("decisions.") ? text : translated;
   };
 
   return (
@@ -65,13 +65,13 @@ export function HistoryTimeline({
         </Badge>
       </div>
 
-      <div className="relative space-y-0 max-h-[320px] overflow-y-auto pr-2">
+      <div className="relative space-y-0 max-h-[240px] overflow-y-auto pr-2">
         <div className="absolute left-[11px] top-3 bottom-3 w-0.5 bg-border" />
 
         {displayHistory.map((record, index) => (
           <div
             key={`${record.decisionId}-${record.timestamp}`}
-            className="relative pl-9 pb-5 last:pb-0"
+            className="relative pl-8 pb-4 last:pb-0"
             data-testid={`history-item-${index}`}
           >
             <div
@@ -83,20 +83,20 @@ export function HistoryTimeline({
               {axisIcons[record.axis]}
             </div>
 
-            <div className="space-y-1.5 bg-card/50 rounded-lg p-3 border border-border/50">
-              <div className="flex items-start justify-between gap-3">
-                <p className="font-semibold text-foreground">{translateText(record.title)}</p>
-                <span className="text-xs text-muted-foreground shrink-0 whitespace-nowrap">
+            <div className="space-y-1">
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-medium text-sm">{translateText(record.title)}</p>
+                <span className="text-xs text-muted-foreground shrink-0">
                   {formatDistanceToNow(record.timestamp, { addSuffix: true })}
                 </span>
               </div>
-              <p className="text-sm text-foreground/80 leading-relaxed">{translateText(record.optionText)}</p>
+              <p className="text-sm text-muted-foreground">{translateText(record.optionText)}</p>
               {record.txHash && (
                 <a
                   href={`https://basescan.org/tx/${record.txHash}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors font-medium"
+                  className="inline-flex items-center gap-1 text-xs text-primary/80 hover:text-primary transition-colors"
                   data-testid={`link-tx-${record.decisionId}`}
                 >
                   <ExternalLink className="w-3 h-3" />
