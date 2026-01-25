@@ -312,7 +312,8 @@ export interface IStorage {
   getGameState(sessionId: string): Promise<GameState>;
   resetGame(sessionId: string): Promise<void>;
   getCurrentDecision(sessionId: string): Promise<Decision | null>;
-  makeDecision(sessionId: string, optionId: string): Promise<boolean>;
+  makeDecision(sessionId: string, optionId: string, txHash?: string): Promise<boolean>;
+  speedUp(sessionId: string, txHash: string): Promise<boolean>;
   getWorldState(): Promise<WorldState>;
   getAllCivilizations(): Promise<PublicCivilization[]>;
 }
@@ -515,7 +516,7 @@ export class DatabaseStorage implements IStorage {
     return row.currentDecision as Decision;
   }
 
-  async makeDecision(sessionId: string, optionId: string): Promise<boolean> {
+  async makeDecision(sessionId: string, optionId: string, txHash?: string): Promise<boolean> {
     const [row] = await db.select().from(civilizations).where(eq(civilizations.sessionId, sessionId));
     if (!row || !row.currentDecision) return false;
 
@@ -554,6 +555,7 @@ export class DatabaseStorage implements IStorage {
       optionText: option.text,
       axis: decision.axis,
       timestamp: Date.now(),
+      txHash: txHash,
     };
 
     const decisionHistory = [...(row.decisionHistory as DecisionRecord[]), record];
@@ -587,6 +589,32 @@ export class DatabaseStorage implements IStorage {
     }).where(eq(civilizations.sessionId, sessionId));
 
     await this.updateWorldState();
+    return true;
+  }
+
+  async speedUp(sessionId: string, txHash: string): Promise<boolean> {
+    const [row] = await db.select().from(civilizations).where(eq(civilizations.sessionId, sessionId));
+    if (!row) return false;
+
+    const civ: Civilization = {
+      id: row.id,
+      name: row.name,
+      stats: row.stats,
+      era: row.era as EraType,
+      traits: row.traits as TraitType[],
+      flags: row.flags as FlagType[],
+      decisionHistory: row.decisionHistory as DecisionRecord[],
+      lastDecisionTime: null,
+      createdAt: row.createdAt,
+    };
+
+    const newDecision = generateDecision(civ);
+
+    await db.update(civilizations).set({
+      currentDecision: newDecision,
+      lastDecisionTime: null,
+    }).where(eq(civilizations.sessionId, sessionId));
+
     return true;
   }
 

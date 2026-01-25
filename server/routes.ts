@@ -102,13 +102,16 @@ export async function registerRoutes(
     }
   });
 
-  // Make a decision
+  // Make a decision (with optional txHash for on-chain recording)
   app.post("/api/decision", async (req: Request, res: Response) => {
     try {
       const userId = getUserId(req);
       
       // Validate input
-      const schema = z.object({ optionId: z.string() });
+      const schema = z.object({ 
+        optionId: z.string(),
+        txHash: z.string().optional()
+      });
       const parsed = schema.safeParse(req.body);
       if (!parsed.success) {
         res.status(400).json({ error: "Invalid option ID" });
@@ -122,7 +125,7 @@ export async function registerRoutes(
         return;
       }
 
-      const success = await storage.makeDecision(userId, parsed.data.optionId);
+      const success = await storage.makeDecision(userId, parsed.data.optionId, parsed.data.txHash);
       if (!success) {
         res.status(400).json({ error: "Failed to make decision" });
         return;
@@ -134,6 +137,49 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error making decision:", error);
       res.status(500).json({ error: "Failed to make decision" });
+    }
+  });
+
+  // Speed up - skip waiting time with 0.00007 ETH payment
+  app.post("/api/speedup", async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      
+      // Validate input
+      const schema = z.object({ 
+        txHash: z.string()
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: "Transaction hash required" });
+        return;
+      }
+
+      // Check if user has civilization and is waiting
+      const gameState = await storage.getGameState(userId);
+      if (!gameState.civilization) {
+        res.status(400).json({ error: "No civilization found" });
+        return;
+      }
+      
+      if (gameState.canMakeDecision) {
+        res.status(400).json({ error: "Already can make decision" });
+        return;
+      }
+
+      // Speed up - generate new decision immediately
+      const success = await storage.speedUp(userId, parsed.data.txHash);
+      if (!success) {
+        res.status(400).json({ error: "Failed to speed up" });
+        return;
+      }
+
+      // Return updated game state
+      const updatedState = await storage.getGameState(userId);
+      res.json(updatedState);
+    } catch (error) {
+      console.error("Error speeding up:", error);
+      res.status(500).json({ error: "Failed to speed up" });
     }
   });
 

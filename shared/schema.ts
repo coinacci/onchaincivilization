@@ -26,6 +26,7 @@ export const civilizations = pgTable("civilizations", {
     optionText: string;
     axis: string;
     timestamp: number;
+    txHash?: string;
   }[]>(),
   currentDecision: jsonb("current_decision").$type<{
     id: string;
@@ -172,6 +173,7 @@ export const decisionRecordSchema = z.object({
   optionText: z.string(),
   axis: z.enum(decisionAxes),
   timestamp: z.number(),
+  txHash: z.string().optional(),
 });
 
 export type DecisionRecord = z.infer<typeof decisionRecordSchema>;
