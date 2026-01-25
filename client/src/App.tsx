@@ -28,9 +28,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <InfoMenuProvider>
-          <div className="min-h-screen flex flex-col">
+          <div className="h-screen flex flex-col overflow-hidden">
             <AppHeader />
-            <main className="flex-1">
+            <main className="flex-1 overflow-hidden">
               <Router />
             </main>
           </div>
