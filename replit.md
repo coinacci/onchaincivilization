@@ -58,6 +58,24 @@ A Farcaster-native strategy game where you guide your civilization through the a
 - Can add Base network to wallet if missing
 - All wallet UI strings are translated
 
+### On-Chain Decisions (Jan 2026)
+When a wallet is connected:
+- **Decision Transactions**: Each decision can be recorded on Base network as a self-transfer with decision data in calldata
+- User only pays gas fees, no app payment required
+- Transaction hash stored in decision history and displayed with BaseScan link
+- Falls back to off-chain if wallet transaction fails
+
+**Speed Up Feature**:
+- Pay 0.00007 ETH to skip the 6-hour waiting period
+- Payment goes to receiver address: `0x33661B8496075c3b8b2B69CB3E03BC3436808d78`
+- Server verifies payment on Base RPC before allowing speedup
+- Replay protection: Each txHash can only be used once (`usedTransactions` table)
+
+Key files:
+- `client/src/lib/wallet.ts` - Wallet helper functions for transactions
+- `server/routes.ts` - Transaction verification via Base RPC
+- `shared/schema.ts` - `usedTransactions` table for replay protection
+
 ### Farcaster Mini App Manifest
 - Manifest file at `public/.well-known/farcaster.json`
 - Served at `/.well-known/farcaster.json` endpoint

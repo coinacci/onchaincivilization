@@ -62,7 +62,9 @@ export async function sendDecisionTransaction(
   const fromAddress = accounts[0];
   
   const message = `decision:${decisionId}:${optionId}:${civilizationId}`;
-  const dataHex = "0x" + Buffer.from(message).toString("hex");
+  const encoder = new TextEncoder();
+  const bytes = encoder.encode(message);
+  const dataHex = "0x" + Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
 
   const txParams = {
     from: fromAddress,

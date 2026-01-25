@@ -10,14 +10,19 @@ import {
   Palette,
   ChevronRight,
   AlertTriangle,
+  Loader2,
+  Link as LinkIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
 interface DecisionCardProps {
   decision: Decision;
-  onChoose: (optionId: string) => void;
+  civilizationId: string;
+  onChoose: (optionId: string, txHash?: string) => void;
   disabled?: boolean;
+  walletConnected?: boolean;
+  onWalletError?: (message: string) => void;
 }
 
 const axisConfig: Record<
@@ -48,29 +53,71 @@ const axisConfig: Record<
 
 export function DecisionCard({
   decision,
+  civilizationId,
   onChoose,
   disabled = false,
+  walletConnected = false,
+  onWalletError,
 }: DecisionCardProps) {
   const { t } = useTranslation();
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const config = axisConfig[decision.axis];
 
   const handleSelect = (optionId: string) => {
-    if (disabled) return;
+    if (disabled || isSubmitting) return;
     setSelectedOption(optionId);
     setConfirming(true);
   };
 
-  const handleConfirm = () => {
-    if (selectedOption) {
+  const handleConfirm = async () => {
+    if (!selectedOption || isSubmitting) return;
+
+    setIsSubmitting(true);
+
+    try {
+      if (walletConnected) {
+        const { sendDecisionTransaction } = await import("@/lib/wallet");
+        try {
+          const result = await sendDecisionTransaction(
+            decision.id,
+            selectedOption,
+            civilizationId
+          );
+          onChoose(selectedOption, result.hash);
+        } catch (walletError: any) {
+          if (walletError.message?.includes("rejected") || walletError.code === 4001) {
+            onWalletError?.(t("wallet.txRejected") || "Transaction rejected");
+          } else if (walletError.message?.includes("Base network")) {
+            onWalletError?.(t("wallet.switchToBase") || "Please switch to Base network");
+          } else {
+            // For other wallet errors, still proceed with off-chain decision
+            // This handles cases where wallet is "connected" but unavailable
+            onChoose(selectedOption);
+          }
+          // Reset state on wallet errors - don't proceed if user rejected
+          setIsSubmitting(false);
+          setConfirming(false);
+          setSelectedOption(null);
+          return;
+        }
+      } else {
+        // No wallet - proceed with off-chain decision
+        onChoose(selectedOption);
+      }
+    } catch (error) {
+      // Unexpected error - still allow off-chain decision
       onChoose(selectedOption);
+    } finally {
+      setIsSubmitting(false);
       setConfirming(false);
       setSelectedOption(null);
     }
   };
 
   const handleCancel = () => {
+    if (isSubmitting) return;
     setConfirming(false);
     setSelectedOption(null);
   };
@@ -152,13 +199,25 @@ export function DecisionCard({
                   <Button
                     onClick={handleConfirm}
                     className="flex-1"
+                    disabled={isSubmitting}
                     data-testid="button-confirm-decision"
                   >
-                    {t("game.confirmDecision")}
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        {walletConnected ? t("wallet.signing") : t("game.processing")}
+                      </>
+                    ) : (
+                      <>
+                        {walletConnected && <LinkIcon className="w-4 h-4 mr-2" />}
+                        {walletConnected ? t("game.confirmOnChain") : t("game.confirmDecision")}
+                      </>
+                    )}
                   </Button>
                   <Button
                     variant="outline"
                     onClick={handleCancel}
+                    disabled={isSubmitting}
                     data-testid="button-cancel-decision"
                   >
                     {t("game.cancel")}

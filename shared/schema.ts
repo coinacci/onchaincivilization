@@ -57,6 +57,14 @@ export const civilizations = pgTable("civilizations", {
   createdAt: bigint("created_at", { mode: "number" }).notNull(),
 });
 
+// Used transaction hashes (for replay protection)
+export const usedTransactions = pgTable("used_transactions", {
+  txHash: varchar("tx_hash", { length: 66 }).primaryKey(),
+  sessionId: varchar("session_id", { length: 255 }).notNull(),
+  type: varchar("type", { length: 20 }).notNull(), // 'decision' or 'speedup'
+  createdAt: bigint("created_at", { mode: "number" }).notNull(),
+});
+
 // World state table (single row)
 export const worldState = pgTable("world_state", {
   id: integer("id").primaryKey().default(1),

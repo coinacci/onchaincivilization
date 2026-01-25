@@ -6,6 +6,82 @@ import { z } from "zod";
 import path from "path";
 import fs from "fs";
 
+// Base network configuration for transaction verification
+const BASE_RPC_URL = "https://mainnet.base.org";
+const RECEIVER_ADDRESS = "0x33661B8496075c3b8b2B69CB3E03BC3436808d78".toLowerCase();
+const SPEED_UP_COST_WEI = BigInt("70000000000000"); // 0.00007 ETH
+
+// Simple RPC call to Base network
+async function fetchFromBase(method: string, params: any[]): Promise<any> {
+  const response = await fetch(BASE_RPC_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method,
+      params,
+    }),
+  });
+  const data = await response.json();
+  if (data.error) {
+    throw new Error(data.error.message || "RPC error");
+  }
+  return data.result;
+}
+
+// Verify a speed-up transaction on Base network
+async function verifySpeedUpTransaction(txHash: string): Promise<{ valid: boolean; error?: string }> {
+  try {
+    // Get transaction receipt to confirm it was successful
+    const receipt = await fetchFromBase("eth_getTransactionReceipt", [txHash]);
+    if (!receipt) {
+      return { valid: false, error: "Transaction not found or not confirmed yet" };
+    }
+    
+    // Check if transaction was successful
+    if (receipt.status !== "0x1") {
+      return { valid: false, error: "Transaction failed" };
+    }
+    
+    // Get the transaction details
+    const tx = await fetchFromBase("eth_getTransactionByHash", [txHash]);
+    if (!tx) {
+      return { valid: false, error: "Transaction not found" };
+    }
+    
+    // Verify recipient address
+    if (tx.to?.toLowerCase() !== RECEIVER_ADDRESS) {
+      return { valid: false, error: "Invalid recipient address" };
+    }
+    
+    // Verify payment amount (must be at least SPEED_UP_COST_WEI)
+    const txValue = BigInt(tx.value);
+    if (txValue < SPEED_UP_COST_WEI) {
+      return { valid: false, error: "Insufficient payment amount" };
+    }
+    
+    return { valid: true };
+  } catch (error: any) {
+    console.error("Transaction verification error:", error);
+    return { valid: false, error: error.message || "Verification failed" };
+  }
+}
+
+// Verify a decision transaction on Base network (just check it exists and is valid)
+async function verifyDecisionTransaction(txHash: string): Promise<boolean> {
+  try {
+    const receipt = await fetchFromBase("eth_getTransactionReceipt", [txHash]);
+    if (!receipt) {
+      return false;
+    }
+    return receipt.status === "0x1";
+  } catch (error) {
+    console.error("Decision tx verification error:", error);
+    return false;
+  }
+}
+
 // Helper to get user ID from request
 // Priority: 1. Farcaster FID header, 2. Session cookie
 function getUserId(req: Request): string {
@@ -125,7 +201,25 @@ export async function registerRoutes(
         return;
       }
 
-      const success = await storage.makeDecision(userId, parsed.data.optionId, parsed.data.txHash);
+      // If txHash provided, verify it on-chain before recording
+      let verifiedTxHash: string | undefined;
+      if (parsed.data.txHash) {
+        // Check if txHash has already been used (replay protection)
+        const isUsed = await storage.isTxHashUsed(parsed.data.txHash);
+        if (isUsed) {
+          // Proceed without recording the duplicate txHash
+          verifiedTxHash = undefined;
+        } else {
+          const isValid = await verifyDecisionTransaction(parsed.data.txHash);
+          if (isValid) {
+            verifiedTxHash = parsed.data.txHash;
+            // Mark txHash as used
+            await storage.markTxHashUsed(parsed.data.txHash, userId, 'decision');
+          }
+        }
+      }
+
+      const success = await storage.makeDecision(userId, parsed.data.optionId, verifiedTxHash);
       if (!success) {
         res.status(400).json({ error: "Failed to make decision" });
         return;
@@ -166,6 +260,23 @@ export async function registerRoutes(
         res.status(400).json({ error: "Already can make decision" });
         return;
       }
+
+      // Check if txHash has already been used (replay protection)
+      const isUsed = await storage.isTxHashUsed(parsed.data.txHash);
+      if (isUsed) {
+        res.status(400).json({ error: "This transaction has already been used" });
+        return;
+      }
+
+      // Verify the payment transaction on Base network
+      const verification = await verifySpeedUpTransaction(parsed.data.txHash);
+      if (!verification.valid) {
+        res.status(400).json({ error: verification.error || "Invalid payment transaction" });
+        return;
+      }
+
+      // Mark txHash as used before processing
+      await storage.markTxHashUsed(parsed.data.txHash, userId, 'speedup');
 
       // Speed up - generate new decision immediately
       const success = await storage.speedUp(userId, parsed.data.txHash);

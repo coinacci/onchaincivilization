@@ -116,8 +116,21 @@ const resources = {
         waitingText: "The wheels of history turn slowly. Your next opportunity to shape your civilization's destiny will arrive soon.",
         waitingPatience: "Time flows, empires rise and fall. Be patient, leader.",
         confirmDecision: "Confirm This Decision",
+        confirmOnChain: "Confirm On-Chain",
+        processing: "Processing...",
         cancel: "Cancel",
         decisionIrreversible: "Decisions are irreversible and shape your civilization's destiny",
+        viewOnChain: "View on Base",
+        speedUp: "Speed Up",
+        speedingUp: "Processing...",
+        speedUpHint: "Pay to skip the waiting time and get your next decision immediately",
+        speedUpSuccess: "Speed Up Successful",
+        newDecisionReady: "Your next decision is ready!",
+      },
+      wallet: {
+        signing: "Signing...",
+        txRejected: "Transaction rejected",
+        switchToBase: "Please switch to Base network",
       },
       // Global trends
       trends: {
@@ -269,20 +282,6 @@ const resources = {
           },
         },
       },
-      // Wallet
-      wallet: {
-        connect: "Connect Wallet",
-        connected: "Connected",
-        disconnect: "Disconnect",
-        noWallet: "No Wallet Detected",
-        noWalletDesc: "Please install MetaMask or another Web3 wallet",
-        connectionFailed: "Connection Failed",
-        couldNotConnect: "Could not connect wallet",
-        copyAddress: "Copy Address",
-        wrongNetwork: "Wrong Network",
-        switchToBase: "Please switch to Base network",
-        switchNetwork: "Switch to Base",
-      },
       // Header
       header: {
         language: "Language",
@@ -300,6 +299,7 @@ const resources = {
         decisionMade: "Decision Made",
         historyAltered: "The course of history has been altered.",
         decisionFailed: "Failed to Make Decision",
+        speedUpFailed: "Failed to Speed Up",
       },
     },
   },
@@ -415,9 +415,14 @@ const resources = {
         waitingTitle: "Sonraki Karar Bekleniyor",
         waitingText: "Tarihin çarkları yavaş döner. Medeniyetinin kaderini şekillendirme fırsatın yakında gelecek.",
         waitingPatience: "Zaman akar, imparatorluklar yükselir ve düşer. Sabırlı ol, lider.",
-        confirmDecision: "Bu Kararı Onayla",
-        cancel: "İptal",
-        decisionIrreversible: "Kararlar geri alınamaz ve medeniyetinin kaderini şekillendirir",
+        confirmOnChain: "Zincir Üzerinde Onayla",
+        processing: "İşleniyor...",
+        viewOnChain: "Base'de Görüntüle",
+        speedUp: "Hızlandır",
+        speedingUp: "İşleniyor...",
+        speedUpHint: "Bekleme süresini atlamak ve sonraki kararınızı hemen almak için ödeme yapın",
+        speedUpSuccess: "Hızlandırma Başarılı",
+        newDecisionReady: "Sonraki kararınız hazır!",
       },
       // Global trends
       trends: {
@@ -582,6 +587,8 @@ const resources = {
         wrongNetwork: "Yanlış Ağ",
         switchToBase: "Lütfen Base ağına geçin",
         switchNetwork: "Base'e Geç",
+        signing: "İmzalanıyor...",
+        txRejected: "İşlem reddedildi",
       },
       // Header
       header: {
@@ -600,6 +607,7 @@ const resources = {
         decisionMade: "Karar Verildi",
         historyAltered: "Tarihin akışı değiştirildi.",
         decisionFailed: "Karar Verilemedi",
+        speedUpFailed: "Hızlandırma Başarısız",
       },
     },
   },
@@ -716,8 +724,21 @@ const resources = {
         waitingText: "Las ruedas de la historia giran lentamente. Tu próxima oportunidad de dar forma al destino de tu civilización llegará pronto.",
         waitingPatience: "El tiempo fluye, los imperios surgen y caen. Sé paciente, líder.",
         confirmDecision: "Confirmar Esta Decisión",
+        confirmOnChain: "Confirmar En Cadena",
+        processing: "Procesando...",
         cancel: "Cancelar",
         decisionIrreversible: "Las decisiones son irreversibles y dan forma al destino de tu civilización",
+        viewOnChain: "Ver en Base",
+        speedUp: "Acelerar",
+        speedingUp: "Procesando...",
+        speedUpHint: "Paga para saltarte el tiempo de espera y obtener tu próxima decisión inmediatamente",
+        speedUpSuccess: "Aceleración Exitosa",
+        newDecisionReady: "¡Tu próxima decisión está lista!",
+      },
+      wallet: {
+        signing: "Firmando...",
+        txRejected: "Transacción rechazada",
+        switchToBase: "Por favor cambia a la red Base",
       },
       // Global trends
       trends: {
@@ -869,20 +890,6 @@ const resources = {
           },
         },
       },
-      // Wallet
-      wallet: {
-        connect: "Conectar Billetera",
-        connected: "Conectada",
-        disconnect: "Desconectar",
-        noWallet: "Billetera No Detectada",
-        noWalletDesc: "Por favor instala MetaMask u otra billetera Web3",
-        connectionFailed: "Conexión Fallida",
-        couldNotConnect: "No se pudo conectar la billetera",
-        copyAddress: "Copiar Dirección",
-        wrongNetwork: "Red Incorrecta",
-        switchToBase: "Por favor cambia a la red Base",
-        switchNetwork: "Cambiar a Base",
-      },
       // Header
       header: {
         language: "Idioma",
@@ -900,6 +907,7 @@ const resources = {
         decisionMade: "Decisión Tomada",
         historyAltered: "El curso de la historia ha sido alterado.",
         decisionFailed: "Error al Tomar Decisión",
+        speedUpFailed: "Error al Acelerar",
       },
     },
   },

@@ -15,6 +15,7 @@ import {
   flagTypes,
   civilizations,
   worldState as worldStateTable,
+  usedTransactions,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
@@ -316,6 +317,8 @@ export interface IStorage {
   speedUp(sessionId: string, txHash: string): Promise<boolean>;
   getWorldState(): Promise<WorldState>;
   getAllCivilizations(): Promise<PublicCivilization[]>;
+  isTxHashUsed(txHash: string): Promise<boolean>;
+  markTxHashUsed(txHash: string, sessionId: string, type: 'decision' | 'speedup'): Promise<void>;
 }
 
 // Decision windows are 6 hours each
@@ -696,6 +699,20 @@ export class DatabaseStorage implements IStorage {
       decisionsCount: (civ.decisionHistory as DecisionRecord[]).length,
       createdAt: civ.createdAt,
     }));
+  }
+
+  async isTxHashUsed(txHash: string): Promise<boolean> {
+    const [existing] = await db.select().from(usedTransactions).where(eq(usedTransactions.txHash, txHash.toLowerCase()));
+    return !!existing;
+  }
+
+  async markTxHashUsed(txHash: string, sessionId: string, type: 'decision' | 'speedup'): Promise<void> {
+    await db.insert(usedTransactions).values({
+      txHash: txHash.toLowerCase(),
+      sessionId,
+      type,
+      createdAt: Date.now(),
+    }).onConflictDoNothing();
   }
 }
 

@@ -14,7 +14,8 @@ import { EventFeed } from "@/components/EventFeed";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RefreshCw, Clock, AlertCircle } from "lucide-react";
+import { RefreshCw, Clock, AlertCircle, Zap, Loader2 } from "lucide-react";
+import { isWalletConnected, sendSpeedUpTransaction, SPEED_UP_COST } from "@/lib/wallet";
 
 function LoadingSkeleton() {
   return (
@@ -61,8 +62,14 @@ function ErrorState({ error, onRetry }: { error: Error; onRetry: () => void }) {
 
 function WaitingForDecision({
   nextDecisionTime,
+  walletConnected,
+  onSpeedUp,
+  isSpeedingUp,
 }: {
   nextDecisionTime: number | null;
+  walletConnected: boolean;
+  onSpeedUp: () => void;
+  isSpeedingUp: boolean;
 }) {
   const { t } = useTranslation();
   const [timeLeft, setTimeLeft] = useState<{ hours: number; minutes: number; seconds: number } | null>(null);
@@ -108,6 +115,33 @@ function WaitingForDecision({
           </div>
           <p className="text-sm text-primary font-medium">
             {t("game.waitingPatience")}
+          </p>
+        </div>
+      )}
+      
+      {walletConnected && (
+        <div className="pt-4 border-t border-border">
+          <Button
+            onClick={onSpeedUp}
+            disabled={isSpeedingUp}
+            variant="outline"
+            className="gap-2"
+            data-testid="button-speedup"
+          >
+            {isSpeedingUp ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {t("game.speedingUp")}
+              </>
+            ) : (
+              <>
+                <Zap className="w-4 h-4" />
+                {t("game.speedUp")} ({SPEED_UP_COST} ETH)
+              </>
+            )}
+          </Button>
+          <p className="text-xs text-muted-foreground mt-2">
+            {t("game.speedUpHint")}
           </p>
         </div>
       )}
@@ -186,12 +220,11 @@ export default function Game() {
   });
 
   const makeDecision = useMutation({
-    mutationFn: async (optionId: string) => {
-      const response = await apiRequest("POST", "/api/decision", { optionId });
+    mutationFn: async ({ optionId, txHash }: { optionId: string; txHash?: string }) => {
+      const response = await apiRequest("POST", "/api/decision", { optionId, txHash });
       return response.json() as Promise<GameState>;
     },
     onSuccess: (updatedGameState: GameState) => {
-      // Update local state immediately to clear decision card
       setLocalGameState(updatedGameState);
       queryClient.setQueryData(["/api/game"], updatedGameState);
       toast({
@@ -207,6 +240,43 @@ export default function Game() {
       });
     },
   });
+
+  const [walletConnected, setWalletConnected] = useState(false);
+  const [isSpeedingUp, setIsSpeedingUp] = useState(false);
+
+  useEffect(() => {
+    isWalletConnected().then(setWalletConnected);
+  }, []);
+
+  const handleSpeedUp = async () => {
+    setIsSpeedingUp(true);
+    try {
+      const result = await sendSpeedUpTransaction();
+      const response = await apiRequest("POST", "/api/speedup", { txHash: result.hash });
+      const updatedGameState = await response.json() as GameState;
+      setLocalGameState(updatedGameState);
+      queryClient.setQueryData(["/api/game"], updatedGameState);
+      toast({
+        title: t("game.speedUpSuccess"),
+        description: t("game.newDecisionReady"),
+      });
+    } catch (error: any) {
+      if (error.message?.includes("rejected") || error.code === 4001) {
+        toast({
+          title: t("wallet.txRejected"),
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: t("errors.speedUpFailed"),
+          description: error.message,
+          variant: "destructive",
+        });
+      }
+    } finally {
+      setIsSpeedingUp(false);
+    }
+  };
 
   if (isLoading || isResetting) {
     return <LoadingSkeleton />;
@@ -246,11 +316,19 @@ export default function Game() {
           {canMakeDecision && currentDecision ? (
             <DecisionCard
               decision={currentDecision}
-              onChoose={(optionId) => makeDecision.mutate(optionId)}
+              civilizationId={civilization.id}
+              onChoose={(optionId, txHash) => makeDecision.mutate({ optionId, txHash })}
               disabled={makeDecision.isPending}
+              walletConnected={walletConnected}
+              onWalletError={(message) => toast({ title: message, variant: "destructive" })}
             />
           ) : (
-            <WaitingForDecision nextDecisionTime={nextDecisionTime} />
+            <WaitingForDecision 
+              nextDecisionTime={nextDecisionTime}
+              walletConnected={walletConnected}
+              onSpeedUp={handleSpeedUp}
+              isSpeedingUp={isSpeedingUp}
+            />
           )}
 
           {/* Decision History */}

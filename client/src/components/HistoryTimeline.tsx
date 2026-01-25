@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { DecisionRecord, DecisionAxis } from "@shared/schema";
-import { History, Lightbulb, Coins, Sword, Palette } from "lucide-react";
+import { History, Lightbulb, Coins, Sword, Palette, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 
@@ -91,6 +91,18 @@ export function HistoryTimeline({
                 </span>
               </div>
               <p className="text-sm text-muted-foreground">{translateText(record.optionText)}</p>
+              {record.txHash && (
+                <a
+                  href={`https://basescan.org/tx/${record.txHash}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs text-primary/80 hover:text-primary transition-colors"
+                  data-testid={`link-tx-${record.decisionId}`}
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  {t("game.viewOnChain")}
+                </a>
+              )}
             </div>
           </div>
         ))}
