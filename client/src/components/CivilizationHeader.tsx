@@ -117,8 +117,8 @@ export function CivilizationHeader({
               {t("game.hiddenAspects")}
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {civilization.flags.map((flag, index) => (
-                <FlagBadge key={flag} flag={flag} hidden={index > 0} />
+              {civilization.flags.map((flag) => (
+                <FlagBadge key={flag} flag={flag} />
               ))}
             </div>
           </div>
