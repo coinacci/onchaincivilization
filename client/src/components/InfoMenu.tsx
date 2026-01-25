@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -125,6 +126,9 @@ export function InfoMenu({ externalOpen, onExternalOpenChange }: InfoMenuProps) 
           <SheetTitle className="font-serif text-xl">
             {t("hero.learnMore")}
           </SheetTitle>
+          <SheetDescription className="sr-only">
+            {t("features.subtitle")}
+          </SheetDescription>
         </SheetHeader>
 
         <div className="space-y-4">
@@ -201,13 +205,4 @@ export function InfoMenu({ externalOpen, onExternalOpenChange }: InfoMenuProps) 
       </SheetContent>
     </Sheet>
   );
-}
-
-export function useInfoMenu() {
-  const [isOpen, setIsOpen] = useState(false);
-  
-  const openInfoMenu = () => setIsOpen(true);
-  const closeInfoMenu = () => setIsOpen(false);
-  
-  return { isOpen, openInfoMenu, closeInfoMenu, setIsOpen };
 }
