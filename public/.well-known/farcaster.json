@@ -18,7 +18,7 @@
     "webhookUrl": "https://onchaincivilization.replit.app/api/webhook",
     "requiredChains": ["eip155:8453"],
     "tags": ["strategy", "civilization", "onchain", "game"],
-    "noindex": "false",
+    "noindex": false,
     "primaryCategory": "games",
     "subtitle": "Determinant of history",
     "buttonTitle": "Begin Your Legacy",
