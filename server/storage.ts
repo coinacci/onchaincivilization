@@ -295,6 +295,16 @@ const globalEventTemplates: Array<Omit<GameEvent, "id" | "timestamp">> = [
   },
 ];
 
+export interface PublicCivilization {
+  id: string;
+  name: string;
+  motto?: string;
+  era: EraType;
+  traits: TraitType[];
+  decisionsCount: number;
+  createdAt: number;
+}
+
 export interface IStorage {
   getCivilization(sessionId: string): Promise<Civilization | undefined>;
   createCivilization(sessionId: string, data: InsertCivilization): Promise<Civilization>;
@@ -304,6 +314,7 @@ export interface IStorage {
   getCurrentDecision(sessionId: string): Promise<Decision | null>;
   makeDecision(sessionId: string, optionId: string): Promise<boolean>;
   getWorldState(): Promise<WorldState>;
+  getAllCivilizations(): Promise<PublicCivilization[]>;
 }
 
 // Decision windows are 6 hours each
@@ -644,6 +655,19 @@ export class DatabaseStorage implements IStorage {
       canMakeDecision,
       nextDecisionTime: getNextDecisionWindowStart(),
     };
+  }
+
+  async getAllCivilizations(): Promise<PublicCivilization[]> {
+    const allCivs = await db.select().from(civilizations);
+    return allCivs.map((civ) => ({
+      id: civ.id,
+      name: civ.name,
+      motto: civ.motto || undefined,
+      era: civ.era as EraType,
+      traits: civ.traits as TraitType[],
+      decisionsCount: (civ.decisionHistory as DecisionRecord[]).length,
+      createdAt: civ.createdAt,
+    }));
   }
 }
 

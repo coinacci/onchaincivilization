@@ -160,5 +160,16 @@ export async function registerRoutes(
     }
   });
 
+  // Get all civilizations (public info)
+  app.get("/api/civilizations", async (_req: Request, res: Response) => {
+    try {
+      const civilizations = await storage.getAllCivilizations();
+      res.json(civilizations);
+    } catch (error) {
+      console.error("Error getting civilizations:", error);
+      res.status(500).json({ error: "Failed to get civilizations" });
+    }
+  });
+
   return httpServer;
 }
