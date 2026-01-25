@@ -65,6 +65,35 @@ function WaitingForDecision({
   nextDecisionTime: number | null;
 }) {
   const { t } = useTranslation();
+  const [timeLeft, setTimeLeft] = useState<{ hours: number; minutes: number; seconds: number } | null>(null);
+  
+  useEffect(() => {
+    if (!nextDecisionTime) return;
+    
+    const updateCountdown = () => {
+      const now = Date.now();
+      const diff = nextDecisionTime - now;
+      
+      if (diff <= 0) {
+        setTimeLeft(null);
+        return;
+      }
+      
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      
+      setTimeLeft({ hours, minutes, seconds });
+    };
+    
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    
+    return () => clearInterval(interval);
+  }, [nextDecisionTime]);
+  
+  const formatTime = (num: number) => num.toString().padStart(2, '0');
+  
   return (
     <Card className="p-8 text-center space-y-4 bg-muted/30" data-testid="card-waiting">
       <Clock className="w-12 h-12 mx-auto text-muted-foreground" />
@@ -72,10 +101,15 @@ function WaitingForDecision({
       <p className="text-muted-foreground max-w-md mx-auto">
         {t("game.waitingText")}
       </p>
-      {nextDecisionTime && (
-        <p className="text-sm text-primary font-medium">
-          {t("game.waitingPatience")}
-        </p>
+      {timeLeft && (
+        <div className="space-y-2">
+          <div className="text-3xl font-mono font-bold text-gradient-gold" data-testid="text-countdown">
+            {formatTime(timeLeft.hours)}:{formatTime(timeLeft.minutes)}:{formatTime(timeLeft.seconds)}
+          </div>
+          <p className="text-sm text-primary font-medium">
+            {t("game.waitingPatience")}
+          </p>
+        </div>
       )}
     </Card>
   );
