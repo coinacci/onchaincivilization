@@ -305,7 +305,6 @@ export default function Game() {
       <CivilizationHeader
         civilization={civilization}
         canMakeDecision={canMakeDecision}
-        nextDecisionTime={nextDecisionTime}
       />
 
       {/* Main Content Grid */}

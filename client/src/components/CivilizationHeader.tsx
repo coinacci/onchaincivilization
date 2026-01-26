@@ -10,21 +10,17 @@ import {
   Sparkles,
   BookOpen,
   TrendingUp,
-  Clock,
   Quote,
 } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
 
 interface CivilizationHeaderProps {
   civilization: Civilization;
   canMakeDecision: boolean;
-  nextDecisionTime: number | null;
 }
 
 export function CivilizationHeader({
   civilization,
   canMakeDecision,
-  nextDecisionTime,
 }: CivilizationHeaderProps) {
   const { t } = useTranslation();
 
@@ -51,14 +47,6 @@ export function CivilizationHeader({
             <Badge className="bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
               {t("game.decisionAvailable")}
             </Badge>
-          ) : nextDecisionTime ? (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Clock className="w-4 h-4" />
-              <span>
-                {t("game.nextDecision")}{" "}
-                {formatDistanceToNow(nextDecisionTime, { addSuffix: true })}
-              </span>
-            </div>
           ) : null}
         </div>
       </div>
