@@ -83,17 +83,9 @@ async function verifyDecisionTransaction(txHash: string): Promise<boolean> {
 }
 
 // Helper to get user ID from request
-// Priority: 1. Wallet Address header (different wallets = different players)
-//           2. Farcaster FID header (fallback for no-wallet sessions)
-//           3. Session cookie (browser access without wallet)
+// Priority: 1. Farcaster FID header, 2. Session cookie
 function getUserId(req: Request): string {
-  // Check for wallet address first - each wallet is a unique player
-  const walletAddress = req.headers["x-wallet-address"];
-  if (walletAddress && typeof walletAddress === "string") {
-    return `wallet:${walletAddress.toLowerCase()}`;
-  }
-  
-  // Fallback to Farcaster FID (for Mini App context without wallet)
+  // Check for Farcaster FID first (more reliable in Mini App context)
   const farcasterFid = req.headers["x-farcaster-fid"];
   if (farcasterFid && typeof farcasterFid === "string") {
     return `farcaster:${farcasterFid}`;

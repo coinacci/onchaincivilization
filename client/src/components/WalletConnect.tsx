@@ -10,7 +10,6 @@ import {
 import { Wallet, LogOut, Copy, Check, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { sdk } from "@farcaster/miniapp-sdk";
-import { setCachedWalletAddress, queryClient } from "@/lib/queryClient";
 
 // Base Mainnet chain ID
 const BASE_CHAIN_ID = 8453;
@@ -76,8 +75,6 @@ export function WalletConnect() {
               if (accounts && accounts.length > 0) {
                 setAddress(accounts[0]);
                 setIsConnected(true);
-                setCachedWalletAddress(accounts[0]);
-                queryClient.invalidateQueries({ queryKey: ["/api/game"] });
                 await checkNetworkWithProvider(miniAppProvider);
               }
             } catch (e) {
@@ -107,7 +104,6 @@ export function WalletConnect() {
           if (accounts && accounts.length > 0) {
             setAddress(accounts[0]);
             setIsConnected(true);
-            setCachedWalletAddress(accounts[0]);
             await checkNetworkWithProvider(browserProvider);
           }
         } catch (e) {
@@ -170,14 +166,9 @@ export function WalletConnect() {
       if (accounts.length === 0) {
         setIsConnected(false);
         setAddress(null);
-        setCachedWalletAddress(null);
-        queryClient.invalidateQueries({ queryKey: ["/api/game"] });
       } else {
-        const newAddress = accounts[0];
-        setAddress(newAddress);
+        setAddress(accounts[0]);
         setIsConnected(true);
-        setCachedWalletAddress(newAddress);
-        queryClient.invalidateQueries({ queryKey: ["/api/game"] });
       }
     };
 
@@ -239,8 +230,6 @@ export function WalletConnect() {
         if (accounts.length > 0) {
           setAddress(accounts[0]);
           setIsConnected(true);
-          setCachedWalletAddress(accounts[0]);
-          queryClient.invalidateQueries({ queryKey: ["/api/game"] });
           
           // Check network after connecting
           await checkNetworkWithProvider(ethProvider);
@@ -274,8 +263,6 @@ export function WalletConnect() {
     setAddress(null);
     setIsWrongNetwork(false);
     setCurrentChainId(null);
-    setCachedWalletAddress(null);
-    queryClient.invalidateQueries({ queryKey: ["/api/game"] });
   };
 
   const copyAddress = async () => {
