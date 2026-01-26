@@ -81,7 +81,7 @@ export function EventFeed({ events }: EventFeedProps) {
         <h3 className="font-semibold">{t("game.recentEvents")}</h3>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
         {events.map((event) => (
           <div
             key={event.id}
