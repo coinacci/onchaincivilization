@@ -9,12 +9,42 @@ async function throwIfResNotOk(res: Response) {
 }
 
 const STORAGE_KEY = "farcaster_fid";
+const WALLET_STORAGE_KEY = "connected_wallet_address";
+
+let cachedWalletAddress: string | null = null;
+
+export function setCachedWalletAddress(address: string | null) {
+  cachedWalletAddress = address;
+  if (address) {
+    try {
+      localStorage.setItem(WALLET_STORAGE_KEY, address);
+    } catch (e) {}
+  } else {
+    try {
+      localStorage.removeItem(WALLET_STORAGE_KEY);
+    } catch (e) {}
+  }
+}
+
+export function getCachedWalletAddress(): string | null {
+  if (cachedWalletAddress) return cachedWalletAddress;
+  try {
+    return localStorage.getItem(WALLET_STORAGE_KEY);
+  } catch (e) {
+    return null;
+  }
+}
 
 function getHeaders(includeContentType: boolean = false): HeadersInit {
   const headers: Record<string, string> = {};
   
   if (includeContentType) {
     headers["Content-Type"] = "application/json";
+  }
+  
+  const walletAddress = getCachedWalletAddress();
+  if (walletAddress) {
+    headers["X-Wallet-Address"] = walletAddress;
   }
   
   let fid = getCachedFid();
