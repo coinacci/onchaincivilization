@@ -60,9 +60,6 @@ export function CivilizationHeader({
               </span>
             </div>
           ) : null}
-          <p className="text-xs text-muted-foreground">
-            {t("game.founded")} {formatDistanceToNow(civilization.createdAt, { addSuffix: true })}
-          </p>
         </div>
       </div>
 
