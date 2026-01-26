@@ -14,7 +14,7 @@ import { EventFeed } from "@/components/EventFeed";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RefreshCw, Clock, AlertCircle, Zap, Loader2 } from "lucide-react";
+import { RefreshCw, Clock, AlertCircle, Zap, Loader2, Crown, Scale, ScrollText, Globe, Bell } from "lucide-react";
 import { isWalletConnected, sendSpeedUpTransaction, SPEED_UP_COST } from "@/lib/wallet";
 
 function LoadingSkeleton() {
@@ -163,6 +163,9 @@ export default function Game() {
   // This ensures immediate UI update in Farcaster Mini App context
   const [localGameState, setLocalGameState] = useState<GameState | null>(null);
   const [isResetting, setIsResetting] = useState(false);
+  
+  // Tab state for bottom navigation - must be before any early returns
+  const [activeTab, setActiveTab] = useState<'civilization' | 'decision' | 'history' | 'world' | 'events'>('decision');
 
   const {
     data: queryGameState,
@@ -299,47 +302,123 @@ export default function Game() {
   const { civilization, currentDecision, recentEvents, worldState, canMakeDecision, nextDecisionTime } =
     gameState;
 
+  const menuItems = [
+    { id: 'civilization' as const, icon: Crown, label: t("game.menu.civilization") },
+    { id: 'decision' as const, icon: Scale, label: t("game.menu.decision") },
+    { id: 'history' as const, icon: ScrollText, label: t("game.menu.history") },
+    { id: 'world' as const, icon: Globe, label: t("game.menu.world") },
+    { id: 'events' as const, icon: Bell, label: t("game.menu.events") },
+  ];
+
+  // Render mobile tab content
+  const renderMobileContent = () => {
+    switch (activeTab) {
+      case 'civilization':
+        return (
+          <CivilizationHeader
+            civilization={civilization}
+            canMakeDecision={canMakeDecision}
+          />
+        );
+      case 'decision':
+        return canMakeDecision && currentDecision ? (
+          <DecisionCard
+            decision={currentDecision}
+            civilizationId={civilization.id}
+            onChoose={(optionId, txHash) => makeDecision.mutate({ optionId, txHash })}
+            disabled={makeDecision.isPending}
+            walletConnected={walletConnected}
+            onWalletError={(message) => toast({ title: message, variant: "destructive" })}
+          />
+        ) : (
+          <WaitingForDecision 
+            nextDecisionTime={nextDecisionTime}
+            walletConnected={walletConnected}
+            onSpeedUp={handleSpeedUp}
+            isSpeedingUp={isSpeedingUp}
+          />
+        );
+      case 'history':
+        return <HistoryTimeline history={civilization.decisionHistory} />;
+      case 'world':
+        return <WorldStatePanel worldState={worldState} />;
+      case 'events':
+        return <EventFeed events={recentEvents} />;
+      default:
+        return null;
+    }
+  };
+
   return (
-    <div className="container mx-auto px-4 py-8 space-y-6">
-      {/* Civilization Header with Stats */}
-      <CivilizationHeader
-        civilization={civilization}
-        canMakeDecision={canMakeDecision}
-      />
-
-      {/* Main Content Grid */}
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Left Column - Decision & History */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Current Decision or Waiting State */}
-          {canMakeDecision && currentDecision ? (
-            <DecisionCard
-              decision={currentDecision}
-              civilizationId={civilization.id}
-              onChoose={(optionId, txHash) => makeDecision.mutate({ optionId, txHash })}
-              disabled={makeDecision.isPending}
-              walletConnected={walletConnected}
-              onWalletError={(message) => toast({ title: message, variant: "destructive" })}
-            />
-          ) : (
-            <WaitingForDecision 
-              nextDecisionTime={nextDecisionTime}
-              walletConnected={walletConnected}
-              onSpeedUp={handleSpeedUp}
-              isSpeedingUp={isSpeedingUp}
-            />
-          )}
-
-          {/* Decision History */}
-          <HistoryTimeline history={civilization.decisionHistory} />
-        </div>
-
-        {/* Right Column - World State & Events */}
-        <div className="space-y-6">
-          <WorldStatePanel worldState={worldState} />
-          <EventFeed events={recentEvents} />
+    <>
+      {/* Desktop Layout - Full Grid */}
+      <div className="hidden lg:block container mx-auto px-4 py-8 space-y-6">
+        <CivilizationHeader
+          civilization={civilization}
+          canMakeDecision={canMakeDecision}
+        />
+        <div className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            {canMakeDecision && currentDecision ? (
+              <DecisionCard
+                decision={currentDecision}
+                civilizationId={civilization.id}
+                onChoose={(optionId, txHash) => makeDecision.mutate({ optionId, txHash })}
+                disabled={makeDecision.isPending}
+                walletConnected={walletConnected}
+                onWalletError={(message) => toast({ title: message, variant: "destructive" })}
+              />
+            ) : (
+              <WaitingForDecision 
+                nextDecisionTime={nextDecisionTime}
+                walletConnected={walletConnected}
+                onSpeedUp={handleSpeedUp}
+                isSpeedingUp={isSpeedingUp}
+              />
+            )}
+            <HistoryTimeline history={civilization.decisionHistory} />
+          </div>
+          <div className="space-y-6">
+            <WorldStatePanel worldState={worldState} />
+            <EventFeed events={recentEvents} />
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Mobile Layout - Tab Based */}
+      <div className="lg:hidden flex flex-col h-[calc(100vh-64px)]">
+        <div className="flex-1 overflow-y-auto">
+          <div className="container mx-auto px-4 py-6">
+            {renderMobileContent()}
+          </div>
+        </div>
+
+        <nav className="sticky bottom-0 z-50 bg-background/95 backdrop-blur-sm border-t border-border" data-testid="nav-bottom-menu">
+          <div className="container mx-auto px-2">
+            <div className="flex justify-around items-center py-2 gap-1">
+              {menuItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <Button
+                    key={item.id}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1 ${
+                      isActive ? 'text-primary' : 'text-muted-foreground'
+                    }`}
+                    data-testid={`button-menu-${item.id}`}
+                  >
+                    <Icon className="w-5 h-5" />
+                    <span className="text-[10px] font-medium truncate max-w-[60px]">{item.label}</span>
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+        </nav>
+      </div>
+    </>
   );
 }
