@@ -30,42 +30,68 @@ async function fetchFromBase(method: string, params: any[]): Promise<any> {
   return data.result;
 }
 
-// Verify a speed-up transaction on Base network
+// Helper to wait for a specified time
+function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Verify a speed-up transaction on Base network with retry mechanism
 async function verifySpeedUpTransaction(txHash: string): Promise<{ valid: boolean; error?: string }> {
-  try {
-    // Get transaction receipt to confirm it was successful
-    const receipt = await fetchFromBase("eth_getTransactionReceipt", [txHash]);
-    if (!receipt) {
-      return { valid: false, error: "Transaction not found or not confirmed yet" };
+  const MAX_RETRIES = 10;
+  const RETRY_DELAY_MS = 3000; // 3 seconds between retries
+  
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      console.log(`Verifying transaction ${txHash}, attempt ${attempt}/${MAX_RETRIES}`);
+      
+      // Get transaction receipt to confirm it was successful
+      const receipt = await fetchFromBase("eth_getTransactionReceipt", [txHash]);
+      
+      if (!receipt) {
+        // Transaction not confirmed yet - wait and retry
+        if (attempt < MAX_RETRIES) {
+          console.log(`Transaction not confirmed yet, waiting ${RETRY_DELAY_MS}ms before retry...`);
+          await sleep(RETRY_DELAY_MS);
+          continue;
+        }
+        return { valid: false, error: "Transaction not confirmed after waiting. Please try again in a moment." };
+      }
+      
+      // Check if transaction was successful
+      if (receipt.status !== "0x1") {
+        return { valid: false, error: "Transaction failed on chain" };
+      }
+      
+      // Get the transaction details
+      const tx = await fetchFromBase("eth_getTransactionByHash", [txHash]);
+      if (!tx) {
+        return { valid: false, error: "Transaction details not found" };
+      }
+      
+      // Verify recipient address
+      if (tx.to?.toLowerCase() !== RECEIVER_ADDRESS) {
+        return { valid: false, error: "Invalid recipient address" };
+      }
+      
+      // Verify payment amount (must be at least SPEED_UP_COST_WEI)
+      const txValue = BigInt(tx.value);
+      if (txValue < SPEED_UP_COST_WEI) {
+        return { valid: false, error: "Insufficient payment amount" };
+      }
+      
+      console.log(`Transaction ${txHash} verified successfully on attempt ${attempt}`);
+      return { valid: true };
+    } catch (error: any) {
+      console.error(`Transaction verification error on attempt ${attempt}:`, error);
+      if (attempt < MAX_RETRIES) {
+        await sleep(RETRY_DELAY_MS);
+        continue;
+      }
+      return { valid: false, error: error.message || "Verification failed" };
     }
-    
-    // Check if transaction was successful
-    if (receipt.status !== "0x1") {
-      return { valid: false, error: "Transaction failed" };
-    }
-    
-    // Get the transaction details
-    const tx = await fetchFromBase("eth_getTransactionByHash", [txHash]);
-    if (!tx) {
-      return { valid: false, error: "Transaction not found" };
-    }
-    
-    // Verify recipient address
-    if (tx.to?.toLowerCase() !== RECEIVER_ADDRESS) {
-      return { valid: false, error: "Invalid recipient address" };
-    }
-    
-    // Verify payment amount (must be at least SPEED_UP_COST_WEI)
-    const txValue = BigInt(tx.value);
-    if (txValue < SPEED_UP_COST_WEI) {
-      return { valid: false, error: "Insufficient payment amount" };
-    }
-    
-    return { valid: true };
-  } catch (error: any) {
-    console.error("Transaction verification error:", error);
-    return { valid: false, error: error.message || "Verification failed" };
   }
+  
+  return { valid: false, error: "Transaction verification timed out" };
 }
 
 // Verify a decision transaction on Base network (just check it exists and is valid)
