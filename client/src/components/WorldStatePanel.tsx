@@ -52,19 +52,26 @@ function GlobalTrend({ label, value, icon, iconColor, inverse = false }: GlobalT
   const { t } = useTranslation();
   
   const getLevel = (val: number) => {
-    if (val < 25) return t("trends.low");
-    if (val < 50) return t("trends.moderate");
-    if (val < 75) return t("trends.high");
-    return t("trends.extreme");
+    if (val < 33) return t("trends.low");
+    if (val < 67) return t("trends.moderate");
+    return t("trends.high");
   };
 
   const getBarColor = (val: number, isInverse: boolean) => {
-    const effectiveValue = isInverse ? 100 - val : val;
+    const isLow = val < 33;
+    const isMedium = val >= 33 && val < 67;
     
-    if (effectiveValue < 25) return "bg-red-500";
-    if (effectiveValue < 50) return "bg-amber-500";
-    if (effectiveValue < 75) return "bg-emerald-500";
-    return "bg-emerald-400";
+    if (isInverse) {
+      // Ters metrikler: Düşük = iyi (yeşil), Yüksek = kötü (kırmızı)
+      if (isLow) return "bg-emerald-500";
+      if (isMedium) return "bg-amber-500";
+      return "bg-red-500";
+    } else {
+      // Normal metrikler: Düşük = kötü (kırmızı), Yüksek = iyi (yeşil)
+      if (isLow) return "bg-red-500";
+      if (isMedium) return "bg-amber-500";
+      return "bg-emerald-500";
+    }
   };
 
   return (
@@ -73,14 +80,17 @@ function GlobalTrend({ label, value, icon, iconColor, inverse = false }: GlobalT
         <span className={iconColor}>{icon}</span>
         <span className="text-sm font-medium">{label}</span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         <div className="w-20 h-1.5 rounded-full bg-muted overflow-hidden">
           <div
             className={cn("h-full rounded-full transition-all", getBarColor(value, inverse))}
             style={{ width: `${value}%` }}
           />
         </div>
-        <span className="text-xs text-muted-foreground w-16 text-right">
+        <span className="text-xs font-mono text-muted-foreground w-8 text-right">
+          {value}
+        </span>
+        <span className="text-xs text-muted-foreground w-12 text-right">
           {getLevel(value)}
         </span>
       </div>
