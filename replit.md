@@ -87,12 +87,14 @@ Key files:
 - After civilization creation, UI immediately transitions to game dashboard
 - No page refresh needed - React Query handles state updates
 
-### Farcaster Session Persistence (Jan 2026)
-- Uses Farcaster FID (user ID) for session persistence in Mini App context
-- FID is cached on app startup from `sdk.context.user.fid`
-- Sent to server via `X-Farcaster-FID` header on all API requests
-- Server uses FID as user identifier, falls back to cookie for browser access
-- Key files: `client/src/lib/farcaster.ts`, `client/src/lib/queryClient.ts`
+### Wallet-Based Session Identity (Jan 2026)
+- Each wallet address = unique player identity
+- Switching wallets shows different civilization (or new player experience)
+- Session priority: Wallet Address > Farcaster FID > Cookie
+- Wallet address sent via `X-Wallet-Address` header on all API requests
+- Farcaster FID used as fallback when wallet not connected
+- Cache automatically invalidated on wallet change
+- Key files: `client/src/lib/queryClient.ts`, `client/src/components/WalletConnect.tsx`, `server/routes.ts`
 
 ## Project Structure
 
