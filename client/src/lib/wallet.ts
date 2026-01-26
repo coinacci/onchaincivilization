@@ -66,10 +66,12 @@ export async function sendDecisionTransaction(
   const bytes = encoder.encode(message);
   const dataHex = "0x" + Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
 
+  // Send to receiver address with 0 ETH - this works with Smart Wallets
+  // Decision data is recorded in calldata, only gas fee is paid
   const txParams = {
     from: fromAddress,
-    to: fromAddress, // Self-transfer for recording decision on-chain
-    value: "0x0", // No ETH transfer, just gas
+    to: RECEIVER_ADDRESS,
+    value: "0x0",
     data: dataHex,
   };
 
