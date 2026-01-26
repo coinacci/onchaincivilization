@@ -44,10 +44,11 @@ interface GlobalTrendProps {
   label: string;
   value: number;
   icon: React.ReactNode;
-  color: string;
+  iconColor: string;
+  inverse?: boolean;
 }
 
-function GlobalTrend({ label, value, icon, color }: GlobalTrendProps) {
+function GlobalTrend({ label, value, icon, iconColor, inverse = false }: GlobalTrendProps) {
   const { t } = useTranslation();
   
   const getLevel = (val: number) => {
@@ -57,16 +58,25 @@ function GlobalTrend({ label, value, icon, color }: GlobalTrendProps) {
     return t("trends.extreme");
   };
 
+  const getBarColor = (val: number, isInverse: boolean) => {
+    const effectiveValue = isInverse ? 100 - val : val;
+    
+    if (effectiveValue < 25) return "bg-red-500";
+    if (effectiveValue < 50) return "bg-amber-500";
+    if (effectiveValue < 75) return "bg-emerald-500";
+    return "bg-emerald-400";
+  };
+
   return (
     <div className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
       <div className="flex items-center gap-2">
-        <span className={color}>{icon}</span>
+        <span className={iconColor}>{icon}</span>
         <span className="text-sm font-medium">{label}</span>
       </div>
       <div className="flex items-center gap-2">
         <div className="w-20 h-1.5 rounded-full bg-muted overflow-hidden">
           <div
-            className={cn("h-full rounded-full transition-all", color.replace("text-", "bg-"))}
+            className={cn("h-full rounded-full transition-all", getBarColor(value, inverse))}
             style={{ width: `${value}%` }}
           />
         </div>
@@ -155,25 +165,27 @@ export function WorldStatePanel({ worldState }: WorldStatePanelProps) {
             label={t("trends.globalTrust")}
             value={worldState.globalTrust}
             icon={<Heart className="w-4 h-4" />}
-            color="text-emerald-500 dark:text-emerald-400"
+            iconColor="text-emerald-500 dark:text-emerald-400"
           />
           <GlobalTrend
             label={t("trends.conflictLevel")}
             value={worldState.globalConflict}
             icon={<Swords className="w-4 h-4" />}
-            color="text-red-500 dark:text-red-400"
+            iconColor="text-red-500 dark:text-red-400"
+            inverse
           />
           <GlobalTrend
             label={t("trends.innovation")}
             value={worldState.globalInnovation}
             icon={<Lightbulb className="w-4 h-4" />}
-            color="text-cyan-500 dark:text-cyan-400"
+            iconColor="text-cyan-500 dark:text-cyan-400"
           />
           <GlobalTrend
             label={t("trends.centralization")}
             value={worldState.globalCentralization}
             icon={<Building className="w-4 h-4" />}
-            color="text-purple-500 dark:text-purple-400"
+            iconColor="text-purple-500 dark:text-purple-400"
+            inverse
           />
         </div>
 
