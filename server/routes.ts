@@ -68,9 +68,18 @@ async function verifySpeedUpTransaction(txHash: string): Promise<{ valid: boolea
         return { valid: false, error: "Transaction details not found" };
       }
       
+      // Debug: Log transaction details
+      console.log(`Transaction details for ${txHash}:`);
+      console.log(`  tx.to: ${tx.to}`);
+      console.log(`  tx.to.toLowerCase(): ${tx.to?.toLowerCase()}`);
+      console.log(`  RECEIVER_ADDRESS: ${RECEIVER_ADDRESS}`);
+      console.log(`  tx.from: ${tx.from}`);
+      console.log(`  tx.value: ${tx.value}`);
+      
       // Verify recipient address
       if (tx.to?.toLowerCase() !== RECEIVER_ADDRESS) {
-        return { valid: false, error: "Invalid recipient address" };
+        console.log(`Address mismatch! tx.to: "${tx.to?.toLowerCase()}" vs RECEIVER: "${RECEIVER_ADDRESS}"`);
+        return { valid: false, error: `Invalid recipient address. Expected: ${RECEIVER_ADDRESS}, Got: ${tx.to?.toLowerCase()}` };
       }
       
       // Verify payment amount (must be at least SPEED_UP_COST_WEI)
