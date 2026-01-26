@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Globe } from "lucide-react";
+import { Languages } from "lucide-react";
 
 const languages = [
   { code: "en", name: "English" },
@@ -28,7 +28,7 @@ export function LanguageSelector() {
           className="gap-2"
           data-testid="button-language-selector"
         >
-          <Globe className="w-4 h-4" />
+          <Languages className="w-4 h-4" />
           <span className="hidden sm:inline">{currentLanguage.name}</span>
         </Button>
       </DropdownMenuTrigger>
