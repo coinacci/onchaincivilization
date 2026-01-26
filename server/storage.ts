@@ -102,13 +102,20 @@ export interface PublicCivilization {
 
 export interface IStorage {
   getCivilization(sessionId: string): Promise<Civilization | undefined>;
-  createCivilization(sessionId: string, data: InsertCivilization): Promise<Civilization>;
+  getCivilizationByWallet(walletAddress: string): Promise<Civilization | undefined>;
+  createCivilization(sessionId: string, data: InsertCivilization, walletAddress?: string): Promise<Civilization>;
   updateCivilization(sessionId: string, civ: Partial<Civilization>): Promise<Civilization | undefined>;
+  updateCivilizationByWallet(walletAddress: string, civ: Partial<Civilization>): Promise<Civilization | undefined>;
   getGameState(sessionId: string): Promise<GameState>;
+  getGameStateByWallet(walletAddress: string): Promise<GameState>;
   resetGame(sessionId: string): Promise<void>;
+  resetGameByWallet(walletAddress: string): Promise<void>;
   getCurrentDecision(sessionId: string): Promise<Decision | null>;
+  getCurrentDecisionByWallet(walletAddress: string): Promise<Decision | null>;
   makeDecision(sessionId: string, optionId: string, txHash?: string): Promise<boolean>;
+  makeDecisionByWallet(walletAddress: string, optionId: string, txHash?: string): Promise<boolean>;
   speedUp(sessionId: string, txHash: string): Promise<boolean>;
+  speedUpByWallet(walletAddress: string, txHash: string): Promise<boolean>;
   getWorldState(): Promise<WorldState>;
   getAllCivilizations(): Promise<PublicCivilization[]>;
   isTxHashUsed(txHash: string): Promise<boolean>;
@@ -262,7 +269,26 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async createCivilization(sessionId: string, data: InsertCivilization): Promise<Civilization> {
+  async getCivilizationByWallet(walletAddress: string): Promise<Civilization | undefined> {
+    const normalizedAddress = walletAddress.toLowerCase();
+    const [row] = await db.select().from(civilizations).where(eq(civilizations.walletAddress, normalizedAddress));
+    if (!row) return undefined;
+
+    return {
+      id: row.id,
+      name: row.name,
+      motto: row.motto || undefined,
+      stats: row.stats,
+      era: row.era as EraType,
+      traits: row.traits as TraitType[],
+      flags: row.flags as FlagType[],
+      decisionHistory: row.decisionHistory as DecisionRecord[],
+      lastDecisionTime: row.lastDecisionTime || null,
+      createdAt: row.createdAt,
+    };
+  }
+
+  async createCivilization(sessionId: string, data: InsertCivilization, walletAddress?: string): Promise<Civilization> {
     await this.ensureWorldState();
 
     const id = randomUUID();
@@ -273,6 +299,7 @@ export class DatabaseStorage implements IStorage {
     await db.insert(civilizations).values({
       id,
       sessionId,
+      walletAddress: walletAddress?.toLowerCase() || null,
       name: data.name,
       motto: data.motto || null,
       stats,
@@ -322,8 +349,34 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
+  async updateCivilizationByWallet(walletAddress: string, updates: Partial<Civilization>): Promise<Civilization | undefined> {
+    const civ = await this.getCivilizationByWallet(walletAddress);
+    if (!civ) return undefined;
+
+    const updated = { ...civ, ...updates };
+    await db.update(civilizations).set({
+      name: updated.name,
+      motto: updated.motto || null,
+      stats: updated.stats,
+      era: updated.era,
+      traits: updated.traits,
+      flags: updated.flags,
+      decisionHistory: updated.decisionHistory,
+      lastDecisionTime: updated.lastDecisionTime,
+    }).where(eq(civilizations.walletAddress, walletAddress.toLowerCase()));
+
+    await this.updateWorldState();
+    return updated;
+  }
+
   async getCurrentDecision(sessionId: string): Promise<Decision | null> {
     const [row] = await db.select().from(civilizations).where(eq(civilizations.sessionId, sessionId));
+    if (!row || !row.currentDecision) return null;
+    return row.currentDecision as Decision;
+  }
+
+  async getCurrentDecisionByWallet(walletAddress: string): Promise<Decision | null> {
+    const [row] = await db.select().from(civilizations).where(eq(civilizations.walletAddress, walletAddress.toLowerCase()));
     if (!row || !row.currentDecision) return null;
     return row.currentDecision as Decision;
   }
@@ -432,6 +485,112 @@ export class DatabaseStorage implements IStorage {
     return true;
   }
 
+  async makeDecisionByWallet(walletAddress: string, optionId: string, txHash?: string): Promise<boolean> {
+    const normalizedAddress = walletAddress.toLowerCase();
+    const [row] = await db.select().from(civilizations).where(eq(civilizations.walletAddress, normalizedAddress));
+    if (!row || !row.currentDecision) return false;
+
+    const decision = row.currentDecision as Decision;
+    const option = decision.options.find((o) => o.id === optionId);
+    if (!option) return false;
+
+    const stats = row.stats;
+    const newStats = { ...stats };
+    if (option.statChanges.stability) newStats.stability = Math.max(0, Math.min(100, newStats.stability + option.statChanges.stability));
+    if (option.statChanges.influence) newStats.influence = Math.max(0, Math.min(100, newStats.influence + option.statChanges.influence));
+    if (option.statChanges.knowledge) newStats.knowledge = Math.max(0, Math.min(100, newStats.knowledge + option.statChanges.knowledge));
+    if (option.statChanges.prosperity) newStats.prosperity = Math.max(0, Math.min(100, newStats.prosperity + option.statChanges.prosperity));
+
+    const newTraits = [...(row.traits as string[])];
+    if (option.traitInfluence && !newTraits.includes(option.traitInfluence) && newTraits.length < 3) {
+      newTraits.push(option.traitInfluence);
+    }
+
+    const newFlags = [...(row.flags as string[])];
+    if (option.flagInfluence && !newFlags.includes(option.flagInfluence) && newFlags.length < 3) {
+      newFlags.push(option.flagInfluence);
+    }
+
+    let newEra: EraType = row.era as EraType;
+    if (newStats.knowledge >= 80) newEra = "digital_nation";
+    else if (newStats.knowledge >= 70) newEra = "industrial";
+    else if (newStats.knowledge >= 60) newEra = "empire";
+    else if (newStats.knowledge >= 45) newEra = "kingdom";
+    else if (newStats.knowledge >= 30) newEra = "city_state";
+
+    const record: DecisionRecord = {
+      decisionId: decision.id,
+      optionId: option.id,
+      title: decision.title,
+      optionText: option.text,
+      axis: decision.axis,
+      timestamp: Date.now(),
+      txHash: txHash,
+    };
+
+    const decisionHistory = [...(row.decisionHistory as DecisionRecord[]), record];
+    const event = generateEvent();
+    const events = [...(row.events as GameEvent[])];
+    if (event) events.push(event);
+
+    const civ: Civilization = {
+      id: row.id,
+      name: row.name,
+      stats: newStats,
+      era: newEra,
+      traits: newTraits as TraitType[],
+      flags: newFlags as FlagType[],
+      decisionHistory,
+      lastDecisionTime: Date.now(),
+      createdAt: row.createdAt,
+    };
+
+    const worldState = await this.getWorldState();
+    const newDecision = await generateDecision(civ, worldState);
+
+    await db.update(civilizations).set({
+      stats: newStats,
+      era: newEra,
+      traits: newTraits,
+      flags: newFlags,
+      decisionHistory,
+      currentDecision: newDecision,
+      events: events.slice(-10),
+      lastDecisionTime: Date.now(),
+    }).where(eq(civilizations.walletAddress, normalizedAddress));
+
+    await this.updateWorldState();
+    return true;
+  }
+
+  async speedUpByWallet(walletAddress: string, txHash: string): Promise<boolean> {
+    const normalizedAddress = walletAddress.toLowerCase();
+    const [row] = await db.select().from(civilizations).where(eq(civilizations.walletAddress, normalizedAddress));
+    if (!row) return false;
+
+    const civ: Civilization = {
+      id: row.id,
+      name: row.name,
+      stats: row.stats,
+      era: row.era as EraType,
+      traits: row.traits as TraitType[],
+      flags: row.flags as FlagType[],
+      decisionHistory: row.decisionHistory as DecisionRecord[],
+      lastDecisionTime: null,
+      createdAt: row.createdAt,
+    };
+
+    const worldState = await this.getWorldState();
+    const newDecision = await generateDecision(civ, worldState);
+
+    await db.update(civilizations).set({
+      currentDecision: newDecision,
+      lastDecisionTime: null,
+    }).where(eq(civilizations.walletAddress, normalizedAddress));
+
+    return true;
+  }
+
   async getWorldState(): Promise<WorldState> {
     await this.ensureWorldState();
     const [row] = await db.select().from(worldStateTable).where(eq(worldStateTable.id, 1));
@@ -449,6 +608,11 @@ export class DatabaseStorage implements IStorage {
 
   async resetGame(sessionId: string): Promise<void> {
     await db.delete(civilizations).where(eq(civilizations.sessionId, sessionId));
+    await this.updateWorldState();
+  }
+
+  async resetGameByWallet(walletAddress: string): Promise<void> {
+    await db.delete(civilizations).where(eq(civilizations.walletAddress, walletAddress.toLowerCase()));
     await this.updateWorldState();
   }
 
@@ -486,6 +650,54 @@ export class DatabaseStorage implements IStorage {
       if (decisionWindow < currentWindow) {
         decision = await generateDecision(civ, worldState);
         await db.update(civilizations).set({ currentDecision: decision }).where(eq(civilizations.sessionId, sessionId));
+      }
+    }
+
+    return {
+      civilization: civ,
+      currentDecision: canMakeDecision ? decision : null,
+      recentEvents: events,
+      worldState,
+      canMakeDecision,
+      nextDecisionTime: getNextDecisionWindowStart(),
+    };
+  }
+
+  async getGameStateByWallet(walletAddress: string): Promise<GameState> {
+    await this.ensureWorldState();
+    const normalizedAddress = walletAddress.toLowerCase();
+    const civ = await this.getCivilizationByWallet(normalizedAddress);
+    const worldState = await this.getWorldState();
+
+    if (!civ) {
+      return {
+        civilization: null,
+        currentDecision: null,
+        recentEvents: [],
+        worldState,
+        canMakeDecision: false,
+        nextDecisionTime: null,
+      };
+    }
+
+    const [row] = await db.select().from(civilizations).where(eq(civilizations.walletAddress, normalizedAddress));
+    let decision = row?.currentDecision as Decision | null;
+    const events = (row?.events || []) as GameEvent[];
+
+    const currentWindow = getCurrentDecisionWindow();
+    const lastDecisionWindow = civ.lastDecisionTime ? Math.floor(civ.lastDecisionTime / DECISION_INTERVAL) : -1;
+    let canMakeDecision = lastDecisionWindow < currentWindow;
+
+    if (canMakeDecision && !decision) {
+      decision = await generateDecision(civ, worldState);
+      await db.update(civilizations).set({ currentDecision: decision }).where(eq(civilizations.walletAddress, normalizedAddress));
+    }
+
+    if (decision && canMakeDecision) {
+      const decisionWindow = Math.floor(decision.timestamp / DECISION_INTERVAL);
+      if (decisionWindow < currentWindow) {
+        decision = await generateDecision(civ, worldState);
+        await db.update(civilizations).set({ currentDecision: decision }).where(eq(civilizations.walletAddress, normalizedAddress));
       }
     }
 

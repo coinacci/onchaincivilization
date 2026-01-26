@@ -58,6 +58,15 @@ A Farcaster-native strategy game where you guide your civilization through the a
 - Can add Base network to wallet if missing
 - All wallet UI strings are translated
 
+### Wallet-Based Civilizations (Jan 2026)
+- **Each wallet has its own civilization** - Different wallets = different games
+- Farcaster wallet and Base App wallet create separate civilizations even with same FID
+- Civilizations are now tied to wallet address (primary) instead of FID (fallback)
+- This solves the "different wallet addresses can't make payments" issue with Smart Wallets
+- API uses `X-Wallet-Address` header when wallet is connected
+- Falls back to FID/session for users without connected wallet
+- Database stores `wallet_address` in civilizations table
+
 ### On-Chain Decisions (Jan 2026)
 When a wallet is connected:
 - **Decision Transactions**: Each decision can be recorded on Base network as a self-transfer with decision data in calldata

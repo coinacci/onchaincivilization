@@ -150,3 +150,14 @@ export async function isOnBaseNetwork(): Promise<boolean> {
     return false;
   }
 }
+
+// Cached connected wallet address for API requests
+let cachedWalletAddress: string | null = null;
+
+export function getCachedWalletAddress(): string | null {
+  return cachedWalletAddress;
+}
+
+export function setCachedWalletAddress(address: string | null): void {
+  cachedWalletAddress = address?.toLowerCase() || null;
+}

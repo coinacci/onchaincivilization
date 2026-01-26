@@ -203,7 +203,16 @@ async function verifyDecisionTransaction(txHash: string): Promise<boolean> {
   }
 }
 
-// Helper to get user ID from request
+// Helper to get wallet address from request (primary identifier when connected)
+function getWalletAddress(req: Request): string | null {
+  const walletAddress = req.headers["x-wallet-address"];
+  if (walletAddress && typeof walletAddress === "string") {
+    return walletAddress.toLowerCase();
+  }
+  return null;
+}
+
+// Helper to get user ID from request (fallback when no wallet connected)
 // Priority: 1. Farcaster FID header, 2. Session cookie
 function getUserId(req: Request): string {
   // Check for Farcaster FID first (more reliable in Mini App context)
@@ -258,8 +267,19 @@ export async function registerRoutes(
     }
   });
   // Get game state
+  // Priority: 1. Wallet address (if connected), 2. Session/FID
   app.get("/api/game", async (req: Request, res: Response) => {
     try {
+      const walletAddress = getWalletAddress(req);
+      
+      // If wallet is connected, use wallet-based game state
+      if (walletAddress) {
+        const gameState = await storage.getGameStateByWallet(walletAddress);
+        res.json(gameState);
+        return;
+      }
+      
+      // Fallback to session-based
       const userId = getUserId(req);
       const gameState = await storage.getGameState(userId);
       res.json(gameState);
@@ -272,13 +292,22 @@ export async function registerRoutes(
   // Create civilization
   app.post("/api/civilization", async (req: Request, res: Response) => {
     try {
+      const walletAddress = getWalletAddress(req);
       const userId = getUserId(req);
       
-      // Check if already has civilization
-      const existing = await storage.getCivilization(userId);
-      if (existing) {
-        res.status(400).json({ error: "Civilization already exists" });
-        return;
+      // Check if already has civilization (wallet-based or session-based)
+      if (walletAddress) {
+        const existing = await storage.getCivilizationByWallet(walletAddress);
+        if (existing) {
+          res.status(400).json({ error: "Civilization already exists for this wallet" });
+          return;
+        }
+      } else {
+        const existing = await storage.getCivilization(userId);
+        if (existing) {
+          res.status(400).json({ error: "Civilization already exists" });
+          return;
+        }
       }
 
       // Validate input
@@ -288,11 +317,17 @@ export async function registerRoutes(
         return;
       }
 
-      await storage.createCivilization(userId, parsed.data);
+      // Create civilization with wallet address if available
+      await storage.createCivilization(userId, parsed.data, walletAddress || undefined);
       
-      // Return full game state (includes first decision)
-      const gameState = await storage.getGameState(userId);
-      res.json(gameState);
+      // Return full game state
+      if (walletAddress) {
+        const gameState = await storage.getGameStateByWallet(walletAddress);
+        res.json(gameState);
+      } else {
+        const gameState = await storage.getGameState(userId);
+        res.json(gameState);
+      }
     } catch (error) {
       console.error("Error creating civilization:", error);
       res.status(500).json({ error: "Failed to create civilization" });
@@ -302,6 +337,7 @@ export async function registerRoutes(
   // Make a decision (with optional txHash for on-chain recording)
   app.post("/api/decision", async (req: Request, res: Response) => {
     try {
+      const walletAddress = getWalletAddress(req);
       const userId = getUserId(req);
       
       // Validate input
@@ -315,8 +351,11 @@ export async function registerRoutes(
         return;
       }
 
-      // Check if can make decision
-      const gameState = await storage.getGameState(userId);
+      // Check if can make decision (wallet-based or session-based)
+      const gameState = walletAddress 
+        ? await storage.getGameStateByWallet(walletAddress)
+        : await storage.getGameState(userId);
+        
       if (!gameState.canMakeDecision) {
         res.status(400).json({ error: "Cannot make decision yet" });
         return;
@@ -335,19 +374,25 @@ export async function registerRoutes(
           if (isValid) {
             verifiedTxHash = parsed.data.txHash;
             // Mark txHash as used
-            await storage.markTxHashUsed(parsed.data.txHash, userId, 'decision');
+            await storage.markTxHashUsed(parsed.data.txHash, walletAddress || userId, 'decision');
           }
         }
       }
 
-      const success = await storage.makeDecision(userId, parsed.data.optionId, verifiedTxHash);
+      // Make decision (wallet-based or session-based)
+      const success = walletAddress
+        ? await storage.makeDecisionByWallet(walletAddress, parsed.data.optionId, verifiedTxHash)
+        : await storage.makeDecision(userId, parsed.data.optionId, verifiedTxHash);
+        
       if (!success) {
         res.status(400).json({ error: "Failed to make decision" });
         return;
       }
 
       // Return updated game state
-      const updatedState = await storage.getGameState(userId);
+      const updatedState = walletAddress
+        ? await storage.getGameStateByWallet(walletAddress)
+        : await storage.getGameState(userId);
       res.json(updatedState);
     } catch (error) {
       console.error("Error making decision:", error);
@@ -358,6 +403,7 @@ export async function registerRoutes(
   // Speed up - skip waiting time with 0.00007 ETH payment
   app.post("/api/speedup", async (req: Request, res: Response) => {
     try {
+      const walletAddress = getWalletAddress(req);
       const userId = getUserId(req);
       
       // Validate input
@@ -370,8 +416,11 @@ export async function registerRoutes(
         return;
       }
 
-      // Check if user has civilization and is waiting
-      const gameState = await storage.getGameState(userId);
+      // Check if user has civilization and is waiting (wallet-based or session-based)
+      const gameState = walletAddress
+        ? await storage.getGameStateByWallet(walletAddress)
+        : await storage.getGameState(userId);
+        
       if (!gameState.civilization) {
         res.status(400).json({ error: "No civilization found" });
         return;
@@ -397,17 +446,22 @@ export async function registerRoutes(
       }
 
       // Mark txHash as used before processing
-      await storage.markTxHashUsed(parsed.data.txHash, userId, 'speedup');
+      await storage.markTxHashUsed(parsed.data.txHash, walletAddress || userId, 'speedup');
 
-      // Speed up - generate new decision immediately
-      const success = await storage.speedUp(userId, parsed.data.txHash);
+      // Speed up - generate new decision immediately (wallet-based or session-based)
+      const success = walletAddress
+        ? await storage.speedUpByWallet(walletAddress, parsed.data.txHash)
+        : await storage.speedUp(userId, parsed.data.txHash);
+        
       if (!success) {
         res.status(400).json({ error: "Failed to speed up" });
         return;
       }
 
       // Return updated game state
-      const updatedState = await storage.getGameState(userId);
+      const updatedState = walletAddress
+        ? await storage.getGameStateByWallet(walletAddress)
+        : await storage.getGameState(userId);
       res.json(updatedState);
     } catch (error) {
       console.error("Error speeding up:", error);

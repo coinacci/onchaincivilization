@@ -7,7 +7,8 @@ import { createInsertSchema } from "drizzle-zod";
 // Civilizations table
 export const civilizations = pgTable("civilizations", {
   id: varchar("id", { length: 36 }).primaryKey(),
-  sessionId: varchar("session_id", { length: 255 }).notNull().unique(),
+  sessionId: varchar("session_id", { length: 255 }).notNull(),
+  walletAddress: varchar("wallet_address", { length: 42 }), // Ethereum address (0x + 40 hex chars)
   name: varchar("name", { length: 50 }).notNull(),
   motto: varchar("motto", { length: 100 }),
   stats: jsonb("stats").notNull().$type<{
