@@ -527,6 +527,48 @@ const resources = {
           foreignArtists: { title: "The Foreign Artists", description: "Renowned artists from a rival civilization seek sanctuary in your lands.", option1: { text: "Welcome them and their controversial art", effect: "+6 Influence, +3 Knowledge, -4 Stability", hint: "Art is the mirror of society" }, option2: { text: "Politely decline, protecting cultural purity", effect: "+4 Stability, -3 Influence", hint: "Walls protect, but also isolate" } },
         },
       },
+      // Events
+      events: {
+        bountifulHarvest: {
+          title: "Bountiful Harvest",
+          description: "Favorable weather has blessed your lands with abundant crops.",
+        },
+        plagueOutbreak: {
+          title: "Plague Outbreak",
+          description: "A mysterious illness spreads through your cities.",
+        },
+        scholarsBreakthrough: {
+          title: "Scholar's Breakthrough",
+          description: "One of your scholars makes an important discovery.",
+        },
+        politicalIntrigue: {
+          title: "Political Intrigue",
+          description: "Rumors of conspiracy circulate in the court.",
+        },
+        culturalRenaissance: {
+          title: "Cultural Renaissance",
+          description: "Your civilization experiences a flowering of arts and ideas.",
+        },
+        ageOfDiscovery: {
+          title: "Age of Discovery",
+          description: "New lands and peoples are being discovered across the world.",
+        },
+        greatConflict: {
+          title: "Great Conflict",
+          description: "Wars rage across multiple regions, disrupting trade and stability.",
+        },
+        goldenAgeOfTrade: {
+          title: "Golden Age of Trade",
+          description: "Prosperity spreads as new trade routes open across civilizations.",
+        },
+      },
+      // Stat names for display
+      statNames: {
+        stability: "Stability",
+        influence: "Influence",
+        knowledge: "Knowledge",
+        prosperity: "Prosperity",
+      },
       // Header
       header: {
         language: "Language",
@@ -840,6 +882,48 @@ const resources = {
         signing: "İmzalanıyor...",
         txRejected: "İşlem reddedildi",
       },
+      // Events
+      events: {
+        bountifulHarvest: {
+          title: "Bereketli Hasat",
+          description: "Uygun hava koşulları topraklarınızı bol mahsulle kutsadı.",
+        },
+        plagueOutbreak: {
+          title: "Veba Salgını",
+          description: "Gizemli bir hastalık şehirlerinize yayılıyor.",
+        },
+        scholarsBreakthrough: {
+          title: "Bilginin Keşfi",
+          description: "Bilginlerinizden biri önemli bir keşif yaptı.",
+        },
+        politicalIntrigue: {
+          title: "Siyasi Entrika",
+          description: "Sarayda komplo söylentileri dolaşıyor.",
+        },
+        culturalRenaissance: {
+          title: "Kültürel Rönesans",
+          description: "Medeniyetiniz sanat ve fikirlerin çiçek açmasını yaşıyor.",
+        },
+        ageOfDiscovery: {
+          title: "Keşifler Çağı",
+          description: "Dünya genelinde yeni topraklar ve halklar keşfediliyor.",
+        },
+        greatConflict: {
+          title: "Büyük Çatışma",
+          description: "Birden fazla bölgede savaşlar sürüyor, ticaret ve istikrarı bozuyor.",
+        },
+        goldenAgeOfTrade: {
+          title: "Ticaretin Altın Çağı",
+          description: "Medeniyetler arası yeni ticaret yolları açıldıkça refah yayılıyor.",
+        },
+      },
+      // Stat names for display
+      statNames: {
+        stability: "İstikrar",
+        influence: "Etki",
+        knowledge: "Bilgi",
+        prosperity: "Refah",
+      },
       // Header
       header: {
         language: "Dil",
@@ -1145,6 +1229,48 @@ const resources = {
           festivalQuestion: { title: "La Cuestión del Festival", description: "Se acerca el antiguo festival de la cosecha.", option1: { text: "Modernizar las celebraciones para atraer a la juventud", effect: "+4 Conocimiento, -3 Estabilidad", hint: "El cambio es la única constante" }, option2: { text: "Preservar las tradiciones antiguas estrictamente", effect: "+5 Estabilidad, -2 Conocimiento", hint: "Los viejos caminos tienen su propia sabiduría" } },
           foreignArtists: { title: "Los Artistas Extranjeros", description: "Artistas renombrados de una civilización rival buscan refugio en tus tierras.", option1: { text: "Darles la bienvenida a ellos y su arte controvertido", effect: "+6 Influencia, +3 Conocimiento, -4 Estabilidad", hint: "El arte es el espejo de la sociedad" }, option2: { text: "Declinar educadamente, protegiendo la pureza cultural", effect: "+4 Estabilidad, -3 Influencia", hint: "Los muros protegen, pero también aíslan" } },
         },
+      },
+      // Events
+      events: {
+        bountifulHarvest: {
+          title: "Cosecha Abundante",
+          description: "El clima favorable ha bendecido tus tierras con cultivos abundantes.",
+        },
+        plagueOutbreak: {
+          title: "Brote de Peste",
+          description: "Una misteriosa enfermedad se propaga por tus ciudades.",
+        },
+        scholarsBreakthrough: {
+          title: "Descubrimiento del Erudito",
+          description: "Uno de tus eruditos hace un descubrimiento importante.",
+        },
+        politicalIntrigue: {
+          title: "Intriga Política",
+          description: "Rumores de conspiración circulan en la corte.",
+        },
+        culturalRenaissance: {
+          title: "Renacimiento Cultural",
+          description: "Tu civilización experimenta un florecimiento de las artes e ideas.",
+        },
+        ageOfDiscovery: {
+          title: "Era de los Descubrimientos",
+          description: "Se están descubriendo nuevas tierras y pueblos en todo el mundo.",
+        },
+        greatConflict: {
+          title: "Gran Conflicto",
+          description: "Las guerras asolan múltiples regiones, perturbando el comercio y la estabilidad.",
+        },
+        goldenAgeOfTrade: {
+          title: "Edad de Oro del Comercio",
+          description: "La prosperidad se extiende a medida que se abren nuevas rutas comerciales entre civilizaciones.",
+        },
+      },
+      // Stat names for display
+      statNames: {
+        stability: "Estabilidad",
+        influence: "Influencia",
+        knowledge: "Conocimiento",
+        prosperity: "Prosperidad",
       },
       // Header
       header: {

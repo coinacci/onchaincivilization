@@ -5,13 +5,58 @@ import type { GameEvent } from "@shared/schema";
 import { Bell, User, Globe, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
+import { tr, es } from "date-fns/locale";
+import i18n from "@/lib/i18n";
 
 interface EventFeedProps {
   events: GameEvent[];
 }
 
+// Map English event titles to i18n keys
+const eventTitleToKey: Record<string, string> = {
+  "Bountiful Harvest": "bountifulHarvest",
+  "Plague Outbreak": "plagueOutbreak",
+  "Scholar's Breakthrough": "scholarsBreakthrough",
+  "Political Intrigue": "politicalIntrigue",
+  "Cultural Renaissance": "culturalRenaissance",
+  "Age of Discovery": "ageOfDiscovery",
+  "Great Conflict": "greatConflict",
+  "Golden Age of Trade": "goldenAgeOfTrade",
+};
+
+// Get date-fns locale based on current language
+function getDateLocale() {
+  const lang = i18n.language;
+  if (lang === "tr") return { locale: tr };
+  if (lang === "es") return { locale: es };
+  return {};
+}
+
 export function EventFeed({ events }: EventFeedProps) {
   const { t } = useTranslation();
+
+  // Helper to get translated event title
+  const getEventTitle = (event: GameEvent) => {
+    const key = eventTitleToKey[event.title];
+    if (key) {
+      return t(`events.${key}.title`, { defaultValue: event.title });
+    }
+    return event.title;
+  };
+
+  // Helper to get translated event description
+  const getEventDescription = (event: GameEvent) => {
+    const key = eventTitleToKey[event.title];
+    if (key) {
+      return t(`events.${key}.description`, { defaultValue: event.description });
+    }
+    return event.description;
+  };
+
+  // Helper to get translated stat name
+  const getStatName = (stat: string) => {
+    return t(`statNames.${stat}`, { defaultValue: stat });
+  };
 
   if (events.length === 0) {
     return (
@@ -66,7 +111,7 @@ export function EventFeed({ events }: EventFeedProps) {
 
               <div className="flex-1 space-y-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-medium text-sm truncate">{event.title}</p>
+                  <p className="font-medium text-sm truncate">{getEventTitle(event)}</p>
                   <Badge
                     variant="outline"
                     className={cn(
@@ -80,10 +125,10 @@ export function EventFeed({ events }: EventFeedProps) {
                   </Badge>
                 </div>
                 <p className="text-sm text-muted-foreground line-clamp-2">
-                  {event.description}
+                  {getEventDescription(event)}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {formatDistanceToNow(event.timestamp, { addSuffix: true })}
+                  {formatDistanceToNow(event.timestamp, { addSuffix: true, ...getDateLocale() })}
                 </p>
               </div>
             </div>
@@ -100,7 +145,7 @@ export function EventFeed({ events }: EventFeedProps) {
                         (change as number) > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"
                       )}
                     >
-                      {stat}: {(change as number) > 0 ? "+" : ""}
+                      {getStatName(stat)}: {(change as number) > 0 ? "+" : ""}
                       {change}
                     </span>
                   ))}
