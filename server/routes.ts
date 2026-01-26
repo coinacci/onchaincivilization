@@ -11,6 +11,12 @@ const BASE_RPC_URL = "https://mainnet.base.org";
 const RECEIVER_ADDRESS = "0x33661B8496075c3b8b2B69CB3E03BC3436808d78".toLowerCase();
 const SPEED_UP_COST_WEI = BigInt("70000000000000"); // 0.00007 ETH
 
+// Known EntryPoint contracts for ERC-4337 Account Abstraction
+const ENTRYPOINT_ADDRESSES = [
+  "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789", // EntryPoint v0.6
+  "0x0000000071727de22e5e9d8baf0edac6f37da032", // EntryPoint v0.7
+].map(addr => addr.toLowerCase());
+
 // Simple RPC call to Base network
 async function fetchFromBase(method: string, params: any[]): Promise<any> {
   const response = await fetch(BASE_RPC_URL, {
@@ -33,6 +39,73 @@ async function fetchFromBase(method: string, params: any[]): Promise<any> {
 // Helper to wait for a specified time
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Check if address is an EntryPoint contract (Account Abstraction)
+function isEntryPoint(address: string | null | undefined): boolean {
+  if (!address) return false;
+  return ENTRYPOINT_ADDRESSES.includes(address.toLowerCase());
+}
+
+// Verify internal transfers using debug_traceTransaction for Smart Wallet transactions
+async function verifyInternalTransfer(txHash: string): Promise<{ valid: boolean; error?: string }> {
+  try {
+    console.log(`Checking internal transfers for Smart Wallet transaction ${txHash}`);
+    
+    // Try using debug_traceTransaction with callTracer
+    const trace = await fetchFromBase("debug_traceTransaction", [
+      txHash,
+      { tracer: "callTracer" }
+    ]);
+    
+    if (!trace) {
+      console.log("No trace data available");
+      return { valid: false, error: "Could not trace Smart Wallet transaction" };
+    }
+    
+    // Recursively search for calls to our receiver address with sufficient value
+    const findTransferToReceiver = (call: any): boolean => {
+      if (!call) return false;
+      
+      const callTo = call.to?.toLowerCase();
+      const callValue = call.value ? BigInt(call.value) : BigInt(0);
+      
+      console.log(`  Checking call: to=${callTo}, value=${callValue}, type=${call.type}`);
+      
+      // Check if this call is a transfer to our receiver with enough value
+      if (callTo === RECEIVER_ADDRESS && callValue >= SPEED_UP_COST_WEI) {
+        console.log(`  Found valid transfer to receiver: ${callValue} wei`);
+        return true;
+      }
+      
+      // Check nested calls
+      if (call.calls && Array.isArray(call.calls)) {
+        for (const nestedCall of call.calls) {
+          if (findTransferToReceiver(nestedCall)) {
+            return true;
+          }
+        }
+      }
+      
+      return false;
+    };
+    
+    if (findTransferToReceiver(trace)) {
+      return { valid: true };
+    }
+    
+    console.log("No valid internal transfer found to receiver address");
+    return { valid: false, error: "No valid payment found in Smart Wallet transaction" };
+    
+  } catch (error: any) {
+    console.error("Error tracing Smart Wallet transaction:", error);
+    // For security, reject when we cannot verify the internal transfer
+    console.log("Trace failed - cannot verify Smart Wallet payment");
+    return { 
+      valid: false, 
+      error: "Smart Wallet transaction verification failed. Please try using a standard wallet or contact support." 
+    };
+  }
 }
 
 // Verify a speed-up transaction on Base network with retry mechanism
@@ -75,8 +148,21 @@ async function verifySpeedUpTransaction(txHash: string): Promise<{ valid: boolea
       console.log(`  RECEIVER_ADDRESS: ${RECEIVER_ADDRESS}`);
       console.log(`  tx.from: ${tx.from}`);
       console.log(`  tx.value: ${tx.value}`);
+      console.log(`  Is EntryPoint: ${isEntryPoint(tx.to)}`);
       
-      // Verify recipient address
+      // Check if this is a Smart Wallet (Account Abstraction) transaction
+      if (isEntryPoint(tx.to)) {
+        console.log(`Smart Wallet transaction detected (via EntryPoint)`);
+        // For AA transactions, verify internal transfers
+        const internalResult = await verifyInternalTransfer(txHash);
+        if (!internalResult.valid) {
+          return internalResult;
+        }
+        console.log(`Smart Wallet transaction ${txHash} verified successfully`);
+        return { valid: true };
+      }
+      
+      // Standard EOA transaction - verify recipient address directly
       if (tx.to?.toLowerCase() !== RECEIVER_ADDRESS) {
         console.log(`Address mismatch! tx.to: "${tx.to?.toLowerCase()}" vs RECEIVER: "${RECEIVER_ADDRESS}"`);
         return { valid: false, error: `Invalid recipient address. Expected: ${RECEIVER_ADDRESS}, Got: ${tx.to?.toLowerCase()}` };
