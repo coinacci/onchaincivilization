@@ -569,6 +569,25 @@ const resources = {
           description: "Prosperity spreads as new trade routes open across civilizations.",
         },
       },
+      // Cross-civilization impact events
+      crossCiv: {
+        power: {
+          title: "{{actorName}} Shows Military Might",
+          description: "The growing military power of {{actorName}} creates instability in your region. Your {{stat}} decreased by {{impact}}.",
+        },
+        trade: {
+          title: "{{actorName}} Dominates Markets",
+          description: "{{actorName}}'s aggressive trade policies are hurting your economy. Your {{stat}} decreased by {{impact}}.",
+        },
+        knowledge: {
+          title: "{{actorName}} Attracts Scholars",
+          description: "Scholars are leaving to join {{actorName}}'s academies. Your {{stat}} decreased by {{impact}}.",
+        },
+        culture: {
+          title: "{{actorName}} Spreads Influence",
+          description: "{{actorName}}'s cultural exports are overshadowing your traditions. Your {{stat}} decreased by {{impact}}.",
+        },
+      },
       // Stat names for display
       statNames: {
         stability: "Stability",
@@ -931,6 +950,25 @@ const resources = {
           description: "Medeniyetler arası yeni ticaret yolları açıldıkça refah yayılıyor.",
         },
       },
+      // Cross-civilization impact events
+      crossCiv: {
+        power: {
+          title: "{{actorName}} Askeri Güç Sergiliyor",
+          description: "{{actorName}}'ın büyüyen askeri gücü bölgenizde istikrarsızlık yaratıyor. {{stat}} değeriniz {{impact}} düştü.",
+        },
+        trade: {
+          title: "{{actorName}} Pazarlara Hükmediyor",
+          description: "{{actorName}}'ın agresif ticaret politikaları ekonominize zarar veriyor. {{stat}} değeriniz {{impact}} düştü.",
+        },
+        knowledge: {
+          title: "{{actorName}} Bilginleri Çekiyor",
+          description: "Bilginler {{actorName}}'ın akademilerine katılmak için ayrılıyor. {{stat}} değeriniz {{impact}} düştü.",
+        },
+        culture: {
+          title: "{{actorName}} Etkisini Yayıyor",
+          description: "{{actorName}}'ın kültürel ihracatı geleneklerinizi gölgede bırakıyor. {{stat}} değeriniz {{impact}} düştü.",
+        },
+      },
       // Stat names for display
       statNames: {
         stability: "İstikrar",
@@ -1284,6 +1322,25 @@ const resources = {
         goldenAgeOfTrade: {
           title: "Edad de Oro del Comercio",
           description: "La prosperidad se extiende a medida que se abren nuevas rutas comerciales entre civilizaciones.",
+        },
+      },
+      // Cross-civilization impact events
+      crossCiv: {
+        power: {
+          title: "{{actorName}} Demuestra Poder Militar",
+          description: "El creciente poder militar de {{actorName}} crea inestabilidad en tu región. Tu {{stat}} disminuyó en {{impact}}.",
+        },
+        trade: {
+          title: "{{actorName}} Domina los Mercados",
+          description: "Las políticas comerciales agresivas de {{actorName}} están perjudicando tu economía. Tu {{stat}} disminuyó en {{impact}}.",
+        },
+        knowledge: {
+          title: "{{actorName}} Atrae a los Eruditos",
+          description: "Los eruditos se van para unirse a las academias de {{actorName}}. Tu {{stat}} disminuyó en {{impact}}.",
+        },
+        culture: {
+          title: "{{actorName}} Extiende su Influencia",
+          description: "Las exportaciones culturales de {{actorName}} están eclipsando tus tradiciones. Tu {{stat}} disminuyó en {{impact}}.",
         },
       },
       // Stat names for display

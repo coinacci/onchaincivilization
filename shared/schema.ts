@@ -53,6 +53,7 @@ export const civilizations = pgTable("civilizations", {
     effects: { stability?: number; influence?: number; knowledge?: number; prosperity?: number };
     timestamp: number;
     duration?: number;
+    i18nParams?: { actorName: string; impact: number; stat: string };
   }[]>(),
   lastDecisionTime: bigint("last_decision_time", { mode: "number" }),
   createdAt: bigint("created_at", { mode: "number" }).notNull(),
@@ -82,6 +83,7 @@ export const worldState = pgTable("world_state", {
     effects: { stability?: number; influence?: number; knowledge?: number; prosperity?: number };
     timestamp: number;
     duration?: number;
+    i18nParams?: { actorName: string; impact: number; stat: string };
   }[]>().default([]),
   totalCivilizations: integer("total_civilizations").notNull().default(0),
   lastUpdate: bigint("last_update", { mode: "number" }).notNull(),
@@ -204,6 +206,11 @@ export const eventSchema = z.object({
   effects: coreStats.partial(),
   timestamp: z.number(),
   duration: z.number().optional(), // in hours, for global events
+  i18nParams: z.object({
+    actorName: z.string(),
+    impact: z.number(),
+    stat: z.string(),
+  }).optional(), // For cross-civ impact events
 });
 
 export type GameEvent = z.infer<typeof eventSchema>;

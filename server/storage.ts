@@ -532,15 +532,20 @@ export class DatabaseStorage implements IStorage {
       const newStats = { ...currentStats };
       newStats[targetStat] = Math.max(0, Math.min(100, newStats[targetStat] + finalImpact));
       
-      // Create event for affected civilization
+      // Create event for affected civilization with i18n keys
       const events = [...(otherCiv.events as GameEvent[])];
       const impactEvent: GameEvent = {
         id: `event-${randomUUID().slice(0, 8)}`,
         type: "global",
-        title: this.getImpactEventTitle(axis, actorName),
-        description: this.getImpactEventDescription(axis, actorName, Math.abs(finalImpact), targetStat),
+        title: `crossCiv.${axis}.title`,
+        description: `crossCiv.${axis}.description`,
         timestamp: Date.now(),
         effects: { [targetStat]: finalImpact },
+        i18nParams: {
+          actorName,
+          impact: Math.abs(finalImpact),
+          stat: targetStat,
+        },
       };
       events.push(impactEvent);
       

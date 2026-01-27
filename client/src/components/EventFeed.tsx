@@ -37,6 +37,17 @@ export function EventFeed({ events }: EventFeedProps) {
 
   // Helper to get translated event title
   const getEventTitle = (event: GameEvent) => {
+    // Check if it's a cross-civ impact event (format: crossCiv.{axis}.title)
+    if (event.title.startsWith("crossCiv.") && event.i18nParams) {
+      const translatedStat = t(`statNames.${event.i18nParams.stat}`, { defaultValue: event.i18nParams.stat });
+      return t(event.title, { 
+        actorName: event.i18nParams.actorName,
+        impact: event.i18nParams.impact,
+        stat: translatedStat,
+        defaultValue: event.title 
+      });
+    }
+    // Standard event with mapped key
     const key = eventTitleToKey[event.title];
     if (key) {
       return t(`events.${key}.title`, { defaultValue: event.title });
@@ -46,6 +57,17 @@ export function EventFeed({ events }: EventFeedProps) {
 
   // Helper to get translated event description
   const getEventDescription = (event: GameEvent) => {
+    // Check if it's a cross-civ impact event (format: crossCiv.{axis}.description)
+    if (event.description.startsWith("crossCiv.") && event.i18nParams) {
+      const translatedStat = t(`statNames.${event.i18nParams.stat}`, { defaultValue: event.i18nParams.stat });
+      return t(event.description, { 
+        actorName: event.i18nParams.actorName,
+        impact: event.i18nParams.impact,
+        stat: translatedStat,
+        defaultValue: event.description 
+      });
+    }
+    // Standard event with mapped key
     const key = eventTitleToKey[event.title];
     if (key) {
       return t(`events.${key}.description`, { defaultValue: event.description });
