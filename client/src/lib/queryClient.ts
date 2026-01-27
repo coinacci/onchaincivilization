@@ -1,6 +1,5 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 import { getCachedFid } from "./farcaster";
-import { getCachedWalletAddress } from "./wallet";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
@@ -18,13 +17,7 @@ function getHeaders(includeContentType: boolean = false): HeadersInit {
     headers["Content-Type"] = "application/json";
   }
   
-  // Add wallet address header if connected (primary identifier)
-  const walletAddress = getCachedWalletAddress();
-  if (walletAddress) {
-    headers["X-Wallet-Address"] = walletAddress;
-  }
-  
-  // Also include FID for fallback/compatibility
+  // Use Farcaster FID as primary identifier
   let fid = getCachedFid();
   if (!fid) {
     try {

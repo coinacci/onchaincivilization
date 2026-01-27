@@ -10,8 +10,6 @@ import {
 import { Wallet, LogOut, Copy, Check, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { sdk } from "@farcaster/miniapp-sdk";
-import { setCachedWalletAddress } from "@/lib/wallet";
-import { queryClient } from "@/lib/queryClient";
 
 // Base Mainnet chain ID
 const BASE_CHAIN_ID = 8453;
@@ -160,13 +158,6 @@ export function WalletConnect() {
     }
   };
 
-  // Update cached wallet address and invalidate queries when address changes
-  useEffect(() => {
-    setCachedWalletAddress(address);
-    // Invalidate game state query when wallet changes
-    queryClient.invalidateQueries({ queryKey: ["/api/game"] });
-  }, [address]);
-
   // Listen for account and chain changes
   useEffect(() => {
     if (!provider) return;
@@ -272,9 +263,6 @@ export function WalletConnect() {
     setAddress(null);
     setIsWrongNetwork(false);
     setCurrentChainId(null);
-    // Clear cached wallet address and refresh game state
-    setCachedWalletAddress(null);
-    queryClient.invalidateQueries({ queryKey: ["/api/game"] });
   };
 
   const copyAddress = async () => {
