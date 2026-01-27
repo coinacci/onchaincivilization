@@ -21,6 +21,22 @@ import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
+// Era progression order for impact calculations
+const eraOrder: EraType[] = ["nomadic", "city_state", "kingdom", "empire", "industrial", "digital_nation"];
+
+function getEraLevel(era: EraType): number {
+  return eraOrder.indexOf(era);
+}
+
+// Cross-civilization impact mapping
+// When a civ makes a decision on an axis, it affects other civs' corresponding stats
+const axisImpactMap: Record<DecisionAxis, keyof Civilization["stats"]> = {
+  power: "stability",      // Power decisions threaten others' stability
+  trade: "prosperity",     // Trade decisions create competition
+  knowledge: "knowledge",  // Knowledge decisions cause brain drain
+  culture: "influence",    // Culture decisions overshadow others' influence
+};
+
 // Decision generation helpers
 function generateDecisionId(): string {
   return `decision-${randomUUID().slice(0, 8)}`;
@@ -455,7 +471,93 @@ export class DatabaseStorage implements IStorage {
     }).where(eq(civilizations.sessionId, sessionId));
 
     await this.updateWorldState();
+    
+    // Apply cross-civilization impact after decision (use newEra for accurate era-based multiplier)
+    await this.applyGlobalImpact(sessionId, decision.axis as DecisionAxis, newEra, row.name);
+    
     return true;
+  }
+
+  // Apply impact on other civilizations based on decision axis
+  private async applyGlobalImpact(
+    excludeSessionId: string,
+    axis: DecisionAxis,
+    actorEra: EraType,
+    actorName: string
+  ): Promise<void> {
+    // Get all other civilizations
+    const allCivs = await db.select().from(civilizations);
+    const otherCivs = allCivs.filter(c => c.sessionId !== excludeSessionId);
+    
+    if (otherCivs.length === 0) return;
+
+    // Get world state for conflict modifier
+    const worldState = await this.getWorldState();
+    const conflictModifier = 1 + (worldState.globalConflict / 200); // 1.0 to 1.5x based on global conflict
+    
+    // Calculate base impact (negative effect on others)
+    const actorEraLevel = getEraLevel(actorEra);
+    const targetStat = axisImpactMap[axis];
+    
+    for (const otherCiv of otherCivs) {
+      const otherEraLevel = getEraLevel(otherCiv.era as EraType);
+      
+      // Era difference affects impact: higher era = more impact
+      const eraDifference = Math.max(0, actorEraLevel - otherEraLevel);
+      const eraMultiplier = 1 + (eraDifference * 0.2); // +20% per era level difference
+      
+      // Base impact: -1 to -3
+      const baseImpact = -(1 + Math.floor(Math.random() * 3));
+      const finalImpact = Math.round(baseImpact * eraMultiplier * conflictModifier);
+      
+      // Apply stat change
+      const currentStats = otherCiv.stats as Civilization["stats"];
+      const newStats = { ...currentStats };
+      newStats[targetStat] = Math.max(0, Math.min(100, newStats[targetStat] + finalImpact));
+      
+      // Create event for affected civilization
+      const events = [...(otherCiv.events as GameEvent[])];
+      const impactEvent: GameEvent = {
+        id: `event-${randomUUID().slice(0, 8)}`,
+        type: "global",
+        title: this.getImpactEventTitle(axis, actorName),
+        description: this.getImpactEventDescription(axis, actorName, Math.abs(finalImpact), targetStat),
+        timestamp: Date.now(),
+        effects: { [targetStat]: finalImpact },
+      };
+      events.push(impactEvent);
+      
+      // Update the affected civilization
+      await db.update(civilizations).set({
+        stats: newStats,
+        events: events.slice(-10),
+      }).where(eq(civilizations.id, otherCiv.id));
+    }
+  }
+
+  private getImpactEventTitle(axis: DecisionAxis, actorName: string): string {
+    const titles: Record<DecisionAxis, string> = {
+      power: `${actorName} Shows Military Might`,
+      trade: `${actorName} Dominates Markets`,
+      knowledge: `${actorName} Attracts Scholars`,
+      culture: `${actorName} Spreads Influence`,
+    };
+    return titles[axis];
+  }
+
+  private getImpactEventDescription(
+    axis: DecisionAxis,
+    actorName: string,
+    impact: number,
+    affectedStat: keyof Civilization["stats"]
+  ): string {
+    const descriptions: Record<DecisionAxis, string> = {
+      power: `The growing military power of ${actorName} creates instability in your region. Your ${affectedStat} decreased by ${impact}.`,
+      trade: `${actorName}'s aggressive trade policies are hurting your economy. Your ${affectedStat} decreased by ${impact}.`,
+      knowledge: `Scholars are leaving to join ${actorName}'s academies. Your ${affectedStat} decreased by ${impact}.`,
+      culture: `${actorName}'s cultural exports are overshadowing your traditions. Your ${affectedStat} decreased by ${impact}.`,
+    };
+    return descriptions[axis];
   }
 
   async speedUp(sessionId: string, txHash: string): Promise<boolean> {
@@ -560,7 +662,61 @@ export class DatabaseStorage implements IStorage {
     }).where(eq(civilizations.walletAddress, normalizedAddress));
 
     await this.updateWorldState();
+    
+    // Apply cross-civilization impact after decision (use newEra for accurate era-based multiplier)
+    await this.applyGlobalImpactByWallet(normalizedAddress, decision.axis as DecisionAxis, newEra, row.name);
+    
     return true;
+  }
+
+  // Wallet-based version of applyGlobalImpact
+  private async applyGlobalImpactByWallet(
+    excludeWalletAddress: string,
+    axis: DecisionAxis,
+    actorEra: EraType,
+    actorName: string
+  ): Promise<void> {
+    // Get all other civilizations
+    const allCivs = await db.select().from(civilizations);
+    const otherCivs = allCivs.filter(c => c.walletAddress !== excludeWalletAddress);
+    
+    if (otherCivs.length === 0) return;
+
+    // Get world state for conflict modifier
+    const worldState = await this.getWorldState();
+    const conflictModifier = 1 + (worldState.globalConflict / 200);
+    
+    const actorEraLevel = getEraLevel(actorEra);
+    const targetStat = axisImpactMap[axis];
+    
+    for (const otherCiv of otherCivs) {
+      const otherEraLevel = getEraLevel(otherCiv.era as EraType);
+      const eraDifference = Math.max(0, actorEraLevel - otherEraLevel);
+      const eraMultiplier = 1 + (eraDifference * 0.2);
+      
+      const baseImpact = -(1 + Math.floor(Math.random() * 3));
+      const finalImpact = Math.round(baseImpact * eraMultiplier * conflictModifier);
+      
+      const currentStats = otherCiv.stats as Civilization["stats"];
+      const newStats = { ...currentStats };
+      newStats[targetStat] = Math.max(0, Math.min(100, newStats[targetStat] + finalImpact));
+      
+      const events = [...(otherCiv.events as GameEvent[])];
+      const impactEvent: GameEvent = {
+        id: `event-${randomUUID().slice(0, 8)}`,
+        type: "global",
+        title: this.getImpactEventTitle(axis, actorName),
+        description: this.getImpactEventDescription(axis, actorName, Math.abs(finalImpact), targetStat),
+        timestamp: Date.now(),
+        effects: { [targetStat]: finalImpact },
+      };
+      events.push(impactEvent);
+      
+      await db.update(civilizations).set({
+        stats: newStats,
+        events: events.slice(-10),
+      }).where(eq(civilizations.id, otherCiv.id));
+    }
   }
 
   async speedUpByWallet(walletAddress: string, txHash: string): Promise<boolean> {
