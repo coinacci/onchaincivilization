@@ -78,30 +78,28 @@ function GlobalTrend({ label, value, previousValue, icon, iconColor, inverse = f
   const showDelta = delta !== 0;
 
   return (
-    <div className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
-      <div className="flex items-center gap-2">
-        <span className={iconColor}>{icon}</span>
-        <span className="text-sm font-medium">{label}</span>
+    <div className="grid grid-cols-[1fr_auto] items-center gap-2 py-2 border-b border-border/50 last:border-0">
+      <div className="flex items-center gap-2 min-w-0">
+        <span className={cn(iconColor, "shrink-0")}>{icon}</span>
+        <span className="text-sm font-medium truncate">{label}</span>
       </div>
-      <div className="flex items-center gap-3">
-        <div className="w-20 h-1.5 rounded-full bg-muted overflow-hidden">
+      <div className="flex items-center gap-2">
+        <div className="w-16 h-1.5 rounded-full bg-muted overflow-hidden shrink-0">
           <div
             className={cn("h-full rounded-full transition-all", getBarColor(value, inverse))}
             style={{ width: `${value}%` }}
           />
         </div>
-        <span className="text-xs font-mono text-muted-foreground w-8 text-right">
+        <span className="text-xs font-mono text-muted-foreground w-6 text-right shrink-0">
           {value}
         </span>
-        {showDelta && (
-          <span className={cn(
-            "text-xs font-mono w-8 text-right",
-            delta > 0 ? "text-emerald-500" : "text-red-500"
-          )}>
-            {delta > 0 ? `+${delta}` : delta}
-          </span>
-        )}
-        <span className="text-xs text-muted-foreground w-12 text-right">
+        <span className={cn(
+          "text-xs font-mono w-8 text-right shrink-0",
+          showDelta ? (delta > 0 ? "text-emerald-500" : "text-red-500") : "text-transparent"
+        )}>
+          {showDelta ? (delta > 0 ? `+${delta}` : delta) : "—"}
+        </span>
+        <span className="text-xs text-muted-foreground w-10 text-right shrink-0">
           {getLevel(value)}
         </span>
       </div>
