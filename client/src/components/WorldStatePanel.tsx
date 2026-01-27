@@ -43,12 +43,13 @@ interface WorldStatePanelProps {
 interface GlobalTrendProps {
   label: string;
   value: number;
+  previousValue?: number;
   icon: React.ReactNode;
   iconColor: string;
   inverse?: boolean;
 }
 
-function GlobalTrend({ label, value, icon, iconColor, inverse = false }: GlobalTrendProps) {
+function GlobalTrend({ label, value, previousValue, icon, iconColor, inverse = false }: GlobalTrendProps) {
   const { t } = useTranslation();
   
   const getLevel = (val: number) => {
@@ -62,17 +63,19 @@ function GlobalTrend({ label, value, icon, iconColor, inverse = false }: GlobalT
     const isMedium = val >= 33 && val < 67;
     
     if (isInverse) {
-      // Ters metrikler: Düşük = iyi (yeşil), Yüksek = kötü (kırmızı)
       if (isLow) return "bg-emerald-500";
       if (isMedium) return "bg-amber-500";
       return "bg-red-500";
     } else {
-      // Normal metrikler: Düşük = kötü (kırmızı), Yüksek = iyi (yeşil)
       if (isLow) return "bg-red-500";
       if (isMedium) return "bg-amber-500";
       return "bg-emerald-500";
     }
   };
+
+  // Calculate delta from previous value
+  const delta = previousValue !== undefined ? value - previousValue : 0;
+  const showDelta = delta !== 0;
 
   return (
     <div className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
@@ -90,6 +93,14 @@ function GlobalTrend({ label, value, icon, iconColor, inverse = false }: GlobalT
         <span className="text-xs font-mono text-muted-foreground w-8 text-right">
           {value}
         </span>
+        {showDelta && (
+          <span className={cn(
+            "text-xs font-mono w-8 text-right",
+            delta > 0 ? "text-emerald-500" : "text-red-500"
+          )}>
+            {delta > 0 ? `+${delta}` : delta}
+          </span>
+        )}
         <span className="text-xs text-muted-foreground w-12 text-right">
           {getLevel(value)}
         </span>
@@ -174,12 +185,14 @@ export function WorldStatePanel({ worldState }: WorldStatePanelProps) {
           <GlobalTrend
             label={t("trends.globalTrust")}
             value={worldState.globalTrust}
+            previousValue={worldState.previousTrust}
             icon={<Heart className="w-4 h-4" />}
             iconColor="text-emerald-500 dark:text-emerald-400"
           />
           <GlobalTrend
             label={t("trends.conflictLevel")}
             value={worldState.globalConflict}
+            previousValue={worldState.previousConflict}
             icon={<Swords className="w-4 h-4" />}
             iconColor="text-red-500 dark:text-red-400"
             inverse
@@ -187,12 +200,14 @@ export function WorldStatePanel({ worldState }: WorldStatePanelProps) {
           <GlobalTrend
             label={t("trends.innovation")}
             value={worldState.globalInnovation}
+            previousValue={worldState.previousInnovation}
             icon={<Lightbulb className="w-4 h-4" />}
             iconColor="text-cyan-500 dark:text-cyan-400"
           />
           <GlobalTrend
             label={t("trends.centralization")}
             value={worldState.globalCentralization}
+            previousValue={worldState.previousCentralization}
             icon={<Building className="w-4 h-4" />}
             iconColor="text-purple-500 dark:text-purple-400"
             inverse

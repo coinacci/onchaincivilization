@@ -241,7 +241,7 @@ export class DatabaseStorage implements IStorage {
       else if (globalInnovation >= 30) currentEra = "city_state";
     }
 
-    // Get current world state to check for global events
+    // Get current world state to check for global events and snapshot
     const [currentState] = await db.select().from(worldStateTable).where(eq(worldStateTable.id, 1));
     let activeGlobalEvents = (currentState?.activeGlobalEvents || []) as GameEvent[];
 
@@ -255,7 +255,13 @@ export class DatabaseStorage implements IStorage {
       activeGlobalEvents = [event];
     }
 
-    await db.update(worldStateTable).set({
+    // Check if 24 hours have passed since last snapshot
+    const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const lastSnapshotTime = currentState?.lastSnapshotTime || 0;
+    const shouldTakeSnapshot = now - lastSnapshotTime >= TWENTY_FOUR_HOURS;
+
+    const updateData: Record<string, unknown> = {
       globalInnovation,
       globalTrust,
       globalConflict,
@@ -263,8 +269,19 @@ export class DatabaseStorage implements IStorage {
       currentEra,
       activeGlobalEvents,
       totalCivilizations: count,
-      lastUpdate: Date.now(),
-    }).where(eq(worldStateTable.id, 1));
+      lastUpdate: now,
+    };
+
+    // If 24 hours passed, save current values as previous for delta calculation
+    if (shouldTakeSnapshot && currentState) {
+      updateData.previousTrust = currentState.globalTrust;
+      updateData.previousConflict = currentState.globalConflict;
+      updateData.previousInnovation = currentState.globalInnovation;
+      updateData.previousCentralization = currentState.globalCentralization;
+      updateData.lastSnapshotTime = now;
+    }
+
+    await db.update(worldStateTable).set(updateData).where(eq(worldStateTable.id, 1));
   }
 
   async getCivilization(sessionId: string): Promise<Civilization | undefined> {
@@ -759,6 +776,11 @@ export class DatabaseStorage implements IStorage {
       activeGlobalEvents: row!.activeGlobalEvents as GameEvent[],
       totalCivilizations: row!.totalCivilizations,
       lastUpdate: row!.lastUpdate,
+      previousTrust: row!.previousTrust ?? row!.globalTrust,
+      previousConflict: row!.previousConflict ?? row!.globalConflict,
+      previousInnovation: row!.previousInnovation ?? row!.globalInnovation,
+      previousCentralization: row!.previousCentralization ?? row!.globalCentralization,
+      lastSnapshotTime: row!.lastSnapshotTime ?? row!.lastUpdate,
     };
   }
 

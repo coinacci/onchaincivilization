@@ -85,6 +85,11 @@ export const worldState = pgTable("world_state", {
   }[]>().default([]),
   totalCivilizations: integer("total_civilizations").notNull().default(0),
   lastUpdate: bigint("last_update", { mode: "number" }).notNull(),
+  previousTrust: integer("previous_trust").default(50),
+  previousConflict: integer("previous_conflict").default(30),
+  previousInnovation: integer("previous_innovation").default(40),
+  previousCentralization: integer("previous_centralization").default(45),
+  lastSnapshotTime: bigint("last_snapshot_time", { mode: "number" }),
 });
 
 // ============= ZOD SCHEMAS =============
@@ -236,6 +241,11 @@ export const worldStateSchema = z.object({
   activeGlobalEvents: z.array(eventSchema),
   totalCivilizations: z.number(),
   lastUpdate: z.number(),
+  previousTrust: z.number().min(0).max(100).optional(),
+  previousConflict: z.number().min(0).max(100).optional(),
+  previousInnovation: z.number().min(0).max(100).optional(),
+  previousCentralization: z.number().min(0).max(100).optional(),
+  lastSnapshotTime: z.number().optional(),
 });
 
 export type WorldState = z.infer<typeof worldStateSchema>;
