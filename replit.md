@@ -26,7 +26,15 @@ A Farcaster-native strategy game where you guide your civilization through the a
 
 ### Eras
 - Nomadic Era → City-State Era → Kingdom Era → Empire Era → Industrial Era → Digital Nation Era
-- Era progression based on Knowledge stat
+- Era progression/regression based on Knowledge stat:
+  - Nomadic: Knowledge < 30
+  - City-State: Knowledge 30-44
+  - Kingdom: Knowledge 45-59
+  - Empire: Knowledge 60-69
+  - Industrial: Knowledge 70-79
+  - Digital Nation: Knowledge 80+
+- **Era Demotion**: When Knowledge drops below era threshold, civilization regresses to lower era
+- Era changes trigger translated events (advance/decline)
 
 ### World State
 - Shared global state across all civilizations
