@@ -47,6 +47,14 @@ export function EventFeed({ events }: EventFeedProps) {
         defaultValue: event.title 
       });
     }
+    // Check if it's an era change event (format: eraChange.{advance|decline}.title)
+    if (event.title.startsWith("eraChange.") && event.i18nParams) {
+      const translatedEra = t(`eras.${event.i18nParams.stat}`, { defaultValue: event.i18nParams.stat });
+      return t(event.title, { 
+        stat: translatedEra,
+        defaultValue: event.title 
+      });
+    }
     // Standard event with mapped key
     const key = eventTitleToKey[event.title];
     if (key) {
@@ -64,6 +72,14 @@ export function EventFeed({ events }: EventFeedProps) {
         actorName: event.i18nParams.actorName,
         impact: event.i18nParams.impact,
         stat: translatedStat,
+        defaultValue: event.description 
+      });
+    }
+    // Check if it's an era change event (format: eraChange.{advance|decline}.description)
+    if (event.description.startsWith("eraChange.") && event.i18nParams) {
+      const translatedEra = t(`eras.${event.i18nParams.stat}`, { defaultValue: event.i18nParams.stat });
+      return t(event.description, { 
+        stat: translatedEra,
         defaultValue: event.description 
       });
     }

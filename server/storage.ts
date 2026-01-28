@@ -190,6 +190,28 @@ function generateEvent(): GameEvent | null {
   };
 }
 
+function createEraChangeEvent(oldEra: EraType, newEra: EraType): GameEvent | null {
+  if (oldEra === newEra) return null;
+  
+  const oldLevel = getEraLevel(oldEra);
+  const newLevel = getEraLevel(newEra);
+  const isAdvance = newLevel > oldLevel;
+  
+  return {
+    id: `event-${randomUUID().slice(0, 8)}`,
+    type: isAdvance ? "era_advance" : "era_decline",
+    title: isAdvance ? "eraChange.advance.title" : "eraChange.decline.title",
+    description: isAdvance ? "eraChange.advance.description" : "eraChange.decline.description",
+    effects: {},
+    timestamp: Date.now(),
+    i18nParams: {
+      actorName: "",
+      impact: 0,
+      stat: newEra
+    }
+  };
+}
+
 export class DatabaseStorage implements IStorage {
   private async ensureWorldState(): Promise<void> {
     const [existing] = await db.select().from(worldStateTable).where(eq(worldStateTable.id, 1));
@@ -439,12 +461,14 @@ export class DatabaseStorage implements IStorage {
       newFlags.push(option.flagInfluence);
     }
 
-    let newEra: EraType = row.era as EraType;
+    const oldEra: EraType = row.era as EraType;
+    let newEra: EraType;
     if (newStats.knowledge >= 80) newEra = "digital_nation";
     else if (newStats.knowledge >= 70) newEra = "industrial";
     else if (newStats.knowledge >= 60) newEra = "empire";
     else if (newStats.knowledge >= 45) newEra = "kingdom";
     else if (newStats.knowledge >= 30) newEra = "city_state";
+    else newEra = "nomadic";
 
     const record: DecisionRecord = {
       decisionId: decision.id,
@@ -458,8 +482,10 @@ export class DatabaseStorage implements IStorage {
 
     const decisionHistory = [...(row.decisionHistory as DecisionRecord[]), record];
     const event = generateEvent();
+    const eraChangeEvent = createEraChangeEvent(oldEra, newEra);
     const events = [...(row.events as GameEvent[])];
     if (event) events.push(event);
+    if (eraChangeEvent) events.push(eraChangeEvent);
 
     const civ: Civilization = {
       id: row.id,
@@ -635,12 +661,14 @@ export class DatabaseStorage implements IStorage {
       newFlags.push(option.flagInfluence);
     }
 
-    let newEra: EraType = row.era as EraType;
+    const oldEra: EraType = row.era as EraType;
+    let newEra: EraType;
     if (newStats.knowledge >= 80) newEra = "digital_nation";
     else if (newStats.knowledge >= 70) newEra = "industrial";
     else if (newStats.knowledge >= 60) newEra = "empire";
     else if (newStats.knowledge >= 45) newEra = "kingdom";
     else if (newStats.knowledge >= 30) newEra = "city_state";
+    else newEra = "nomadic";
 
     const record: DecisionRecord = {
       decisionId: decision.id,
@@ -654,8 +682,10 @@ export class DatabaseStorage implements IStorage {
 
     const decisionHistory = [...(row.decisionHistory as DecisionRecord[]), record];
     const event = generateEvent();
+    const eraChangeEvent = createEraChangeEvent(oldEra, newEra);
     const events = [...(row.events as GameEvent[])];
     if (event) events.push(event);
+    if (eraChangeEvent) events.push(eraChangeEvent);
 
     const civ: Civilization = {
       id: row.id,

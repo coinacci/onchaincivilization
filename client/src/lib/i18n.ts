@@ -159,6 +159,36 @@ const resources = {
         industrial: "Industrial Era",
         digital_nation: "Digital Nation Era",
       },
+      // Cross-civilization impact events
+      crossCiv: {
+        knowledge: {
+          title: "{{actorName}} Attracts Scholars",
+          description: "Scholars are leaving to join {{actorName}}'s academies. Your {{stat}} decreased by {{impact}}.",
+        },
+        trade: {
+          title: "{{actorName}} Dominates Trade",
+          description: "Trade routes are shifting toward {{actorName}}. Your {{stat}} decreased by {{impact}}.",
+        },
+        power: {
+          title: "{{actorName}} Projects Power",
+          description: "{{actorName}}'s military expansion threatens your borders. Your {{stat}} decreased by {{impact}}.",
+        },
+        culture: {
+          title: "{{actorName}}'s Cultural Influence",
+          description: "{{actorName}}'s cultural exports are overwhelming local traditions. Your {{stat}} decreased by {{impact}}.",
+        },
+      },
+      // Era change events
+      eraChange: {
+        advance: {
+          title: "Era Advancement",
+          description: "Your civilization has advanced to a new era: {{stat}}",
+        },
+        decline: {
+          title: "Era Regression",
+          description: "Knowledge loss has pushed your civilization back to: {{stat}}",
+        },
+      },
       // Axes
       axes: {
         knowledge: "Knowledge",
@@ -569,25 +599,6 @@ const resources = {
           description: "Prosperity spreads as new trade routes open across civilizations.",
         },
       },
-      // Cross-civilization impact events
-      crossCiv: {
-        power: {
-          title: "{{actorName}} Shows Military Might",
-          description: "The growing military power of {{actorName}} creates instability in your region. Your {{stat}} decreased by {{impact}}.",
-        },
-        trade: {
-          title: "{{actorName}} Dominates Markets",
-          description: "{{actorName}}'s aggressive trade policies are hurting your economy. Your {{stat}} decreased by {{impact}}.",
-        },
-        knowledge: {
-          title: "{{actorName}} Attracts Scholars",
-          description: "Scholars are leaving to join {{actorName}}'s academies. Your {{stat}} decreased by {{impact}}.",
-        },
-        culture: {
-          title: "{{actorName}} Spreads Influence",
-          description: "{{actorName}}'s cultural exports are overshadowing your traditions. Your {{stat}} decreased by {{impact}}.",
-        },
-      },
       // Stat names for display
       statNames: {
         stability: "Stability",
@@ -763,6 +774,36 @@ const resources = {
         empire: "İmparatorluk Çağı",
         industrial: "Sanayi Çağı",
         digital_nation: "Dijital Ulus Çağı",
+      },
+      // Cross-civilization impact events
+      crossCiv: {
+        knowledge: {
+          title: "{{actorName}} Alimleri Çekiyor",
+          description: "Alimler {{actorName}}'nin akademilerine katılmak için ayrılıyor. {{stat}} {{impact}} azaldı.",
+        },
+        trade: {
+          title: "{{actorName}} Ticarete Hakim",
+          description: "Ticaret yolları {{actorName}}'ye doğru kayıyor. {{stat}} {{impact}} azaldı.",
+        },
+        power: {
+          title: "{{actorName}} Güç Yansıtıyor",
+          description: "{{actorName}}'nin askeri genişlemesi sınırlarınızı tehdit ediyor. {{stat}} {{impact}} azaldı.",
+        },
+        culture: {
+          title: "{{actorName}}'nin Kültürel Etkisi",
+          description: "{{actorName}}'nin kültürel ihracatı yerel gelenekleri bastırıyor. {{stat}} {{impact}} azaldı.",
+        },
+      },
+      // Era change events
+      eraChange: {
+        advance: {
+          title: "Çağ İlerlemesi",
+          description: "Medeniyetiniz yeni bir çağa ilerledi: {{stat}}",
+        },
+        decline: {
+          title: "Çağ Gerilemesi",
+          description: "Bilgi kaybı medeniyetinizi geriye itti: {{stat}}",
+        },
       },
       // Axes
       axes: {
@@ -950,25 +991,6 @@ const resources = {
           description: "Medeniyetler arası yeni ticaret yolları açıldıkça refah yayılıyor.",
         },
       },
-      // Cross-civilization impact events
-      crossCiv: {
-        power: {
-          title: "{{actorName}} Askeri Güç Sergiliyor",
-          description: "{{actorName}}'ın büyüyen askeri gücü bölgenizde istikrarsızlık yaratıyor. {{stat}} değeriniz {{impact}} düştü.",
-        },
-        trade: {
-          title: "{{actorName}} Pazarlara Hükmediyor",
-          description: "{{actorName}}'ın agresif ticaret politikaları ekonominize zarar veriyor. {{stat}} değeriniz {{impact}} düştü.",
-        },
-        knowledge: {
-          title: "{{actorName}} Bilginleri Çekiyor",
-          description: "Bilginler {{actorName}}'ın akademilerine katılmak için ayrılıyor. {{stat}} değeriniz {{impact}} düştü.",
-        },
-        culture: {
-          title: "{{actorName}} Etkisini Yayıyor",
-          description: "{{actorName}}'ın kültürel ihracatı geleneklerinizi gölgede bırakıyor. {{stat}} değeriniz {{impact}} düştü.",
-        },
-      },
       // Stat names for display
       statNames: {
         stability: "İstikrar",
@@ -1153,6 +1175,36 @@ const resources = {
         industrial: "Era Industrial",
         digital_nation: "Era Nación Digital",
       },
+      // Cross-civilization impact events
+      crossCiv: {
+        knowledge: {
+          title: "{{actorName}} Atrae Eruditos",
+          description: "Los eruditos se van para unirse a las academias de {{actorName}}. Tu {{stat}} disminuyó en {{impact}}.",
+        },
+        trade: {
+          title: "{{actorName}} Domina el Comercio",
+          description: "Las rutas comerciales se desplazan hacia {{actorName}}. Tu {{stat}} disminuyó en {{impact}}.",
+        },
+        power: {
+          title: "{{actorName}} Proyecta Poder",
+          description: "La expansión militar de {{actorName}} amenaza tus fronteras. Tu {{stat}} disminuyó en {{impact}}.",
+        },
+        culture: {
+          title: "Influencia Cultural de {{actorName}}",
+          description: "Las exportaciones culturales de {{actorName}} abruman las tradiciones locales. Tu {{stat}} disminuyó en {{impact}}.",
+        },
+      },
+      // Era change events
+      eraChange: {
+        advance: {
+          title: "Avance de Era",
+          description: "Tu civilización ha avanzado a una nueva era: {{stat}}",
+        },
+        decline: {
+          title: "Regresión de Era",
+          description: "La pérdida de conocimiento ha empujado tu civilización de vuelta a: {{stat}}",
+        },
+      },
       // Axes
       axes: {
         knowledge: "Conocimiento",
@@ -1322,25 +1374,6 @@ const resources = {
         goldenAgeOfTrade: {
           title: "Edad de Oro del Comercio",
           description: "La prosperidad se extiende a medida que se abren nuevas rutas comerciales entre civilizaciones.",
-        },
-      },
-      // Cross-civilization impact events
-      crossCiv: {
-        power: {
-          title: "{{actorName}} Demuestra Poder Militar",
-          description: "El creciente poder militar de {{actorName}} crea inestabilidad en tu región. Tu {{stat}} disminuyó en {{impact}}.",
-        },
-        trade: {
-          title: "{{actorName}} Domina los Mercados",
-          description: "Las políticas comerciales agresivas de {{actorName}} están perjudicando tu economía. Tu {{stat}} disminuyó en {{impact}}.",
-        },
-        knowledge: {
-          title: "{{actorName}} Atrae a los Eruditos",
-          description: "Los eruditos se van para unirse a las academias de {{actorName}}. Tu {{stat}} disminuyó en {{impact}}.",
-        },
-        culture: {
-          title: "{{actorName}} Extiende su Influencia",
-          description: "Las exportaciones culturales de {{actorName}} están eclipsando tus tradiciones. Tu {{stat}} disminuyó en {{impact}}.",
         },
       },
       // Stat names for display

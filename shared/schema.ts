@@ -195,7 +195,7 @@ export const decisionRecordSchema = z.object({
 export type DecisionRecord = z.infer<typeof decisionRecordSchema>;
 
 // Event types
-export const eventTypes = ["personal", "global"] as const;
+export const eventTypes = ["personal", "global", "era_advance", "era_decline"] as const;
 export type EventType = (typeof eventTypes)[number];
 
 export const eventSchema = z.object({
