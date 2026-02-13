@@ -3,6 +3,8 @@ import { sdk } from "@farcaster/miniapp-sdk";
 export const BASE_CHAIN_ID = 8453;
 export const BASE_CHAIN_ID_HEX = "0x2105";
 
+const DATA_SUFFIX = "0x62635f34713078653466330b0080218021802180218021802180218021";
+
 export const BASE_NETWORK_PARAMS = {
   chainId: BASE_CHAIN_ID_HEX,
   chainName: "Base",
@@ -66,13 +68,13 @@ export async function sendDecisionTransaction(
   const bytes = encoder.encode(message);
   const dataHex = "0x" + Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
 
-  // Send to receiver address with 0 ETH - this works with Smart Wallets
-  // Decision data is recorded in calldata, only gas fee is paid
+  const dataWithSuffix = dataHex + DATA_SUFFIX.replace("0x", "");
+
   const txParams = {
     from: fromAddress,
     to: RECEIVER_ADDRESS,
     value: "0x0",
-    data: dataHex,
+    data: dataWithSuffix,
   };
 
   const txHash = await provider.request({
@@ -106,6 +108,7 @@ export async function sendSpeedUpTransaction(): Promise<{ hash: string }> {
     from: fromAddress,
     to: RECEIVER_ADDRESS,
     value: "0x" + BigInt(SPEED_UP_COST_WEI).toString(16),
+    data: DATA_SUFFIX,
   };
 
   const txHash = await provider.request({

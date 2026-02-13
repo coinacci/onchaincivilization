@@ -84,8 +84,14 @@ When a wallet is connected:
 - Server verifies payment on Base RPC before allowing speedup
 - Replay protection: Each txHash can only be used once (`usedTransactions` table)
 
+**Base Builder Code Attribution (Feb 2026)**:
+- Builder Code: `bc_4q0xe4f3`
+- Uses `ox` package (`Attribution.toDataSuffix`) to generate ERC-8021 data suffix
+- Suffix automatically appended to all on-chain transactions (decisions + speed-up payments)
+- Enables transaction attribution tracking on base.dev
+
 Key files:
-- `client/src/lib/wallet.ts` - Wallet helper functions for transactions
+- `client/src/lib/wallet.ts` - Wallet helper functions for transactions + builder code suffix
 - `server/routes.ts` - Transaction verification via Base RPC
 - `shared/schema.ts` - `usedTransactions` table for replay protection
 
